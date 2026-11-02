@@ -6,11 +6,11 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 16:36:02 by vcoevert                           404   */
-/*   Updated: 2026/11/01 17:38:38 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/02 12:37:48 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#import <sys/time.h>
+#include "codexion.h"
 
 // implementation does not handle int overflow
 // implementation not ready for Y2K38
