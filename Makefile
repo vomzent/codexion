@@ -16,4 +16,4 @@ all: $(NAME)
 debug: $(DEBUG)
 
 $(DEBUG): $(SRC)
-	$(CC) -g $(CFGLAGS) $^ -o $(DEBUG)
+	$(CC) -g $(CFLAGS) $^ -o $(DEBUG)

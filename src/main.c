@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/03 14:36:18 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/03 20:45:23 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,30 +17,30 @@
 #include <unistd.h>
 // from unistd import usleep
 #include "codexion.h"
-// from codexion.h import get_ms_since_start, t_codex
+// from codexion.h import get_ms_since_start, t_params
 
 int main(int argc, char **argv)
 {
 	struct timeval	start;
 	struct timeval	time;
 	struct timeval	newtime;
-	t_codex			cdx;
+	t_params		prms;
 
 	gettimeofday(&start, 0);
-	if (parse_arguments(&cdx, argc, argv))
+	if (parse_arguments(&prms, argc, argv))
 		return (-1);
 	// for (int i = 0; i < 8; i++)
-	// 	printf("Parameter %i\n", *(&cdx.coders + i * sizeof(int)));
-	printf("%i\n", cdx.coders);
-	printf("%i\n", cdx.burnout);
-	printf("%i\n", cdx.compile);
-	printf("%i\n", cdx.debug);
-	printf("%i\n", cdx.refactor);
-	printf("%i\n", cdx.win_condition);
-	printf("%i\n", cdx.scheduler);
+	// 	printf("Parameter %i\n", *(&prms.coders + i * sizeof(int)));
+	printf("%i\n", prms.coders);
+	printf("%i\n", prms.burnout);
+	printf("%i\n", prms.compile);
+	printf("%i\n", prms.debug);
+	printf("%i\n", prms.refactor);
+	printf("%i\n", prms.win_condition);
+	printf("%i\n", prms.scheduler);
 	gettimeofday(&time, 0);
 	gettimeofday(&newtime, 0);
-	usleep(cdx.cooldown);
+	usleep(prms.cooldown);
 	// while (newtime.tv_usec >= time.tv_usec)
 	// {
 	// 	time.tv_sec = newtime.tv_sec;
