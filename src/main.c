@@ -5,8 +5,8 @@
 /*                                                                            */
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
-/*   Created: 2026/11/01 16:57:42 by vcoevert                           404   */
-/*   Updated: 2026/11/02 12:58:04 by vcoevert            asciiart not found   */
+/*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
+/*   Updated: 2026/11/03 14:36:18 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,3 +53,50 @@ int main(int argc, char **argv)
 	printf("%i runtime", get_ms_since_start(start));
 	return (0);
 }
+
+// #include <pthread.h>
+// #include <stdio.h>
+// #include <sys/time.h>
+// #include <string.h>
+// #include <unistd.h>
+//
+// void	*coder(void *arg)
+// {
+// 	char	*s;
+//
+// 	s = (char *)arg;
+// 	write(1, "I'm a coder; ", strlen("I'm a coder; "));
+// 	write(1, s, strlen(s));
+// 	write(1, "\n", 1);
+// 	return 0;
+// }
+//
+// int	main(void)
+// {
+// 	pthread_t		threads[2];
+// 	struct timeval	starttime;
+// 	struct timeval	nowtime;
+// 	int				thread_check[2];
+// 	int				i;
+//
+// 	if (gettimeofday(&starttime, 0))
+// 		return (fprintf(stderr, "time failed to acquire"), 1);
+// 	i = 0;
+// 	printf("start %ld sec\n", starttime.tv_sec);
+// 	printf("start %ld msec\n", starttime.tv_usec);
+// 	thread_check[0] = pthread_create(&threads[0], 0, coder, "Wow such code");
+// 	thread_check[1] = pthread_create(&threads[1], 0, coder, "wow such coding");
+//
+// 	while (i < 2)
+// 	{
+// 		if (!thread_check[i])
+// 			pthread_join(threads[i], NULL);
+// 		i++;
+// 	}
+// 	if (gettimeofday(&nowtime, 0))
+// 		return (fprintf(stderr, "getting time failed"), 1);
+// 	printf("end %ld sec\n", nowtime.tv_sec);
+// 	printf("end %ld msec\n", nowtime.tv_usec);
+// 	printf("program took %ld microseconds", nowtime.tv_usec - starttime.tv_usec);
+// 	return (0);
+// }
