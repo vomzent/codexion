@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 16:36:02 by vcoevert                           404   */
-/*   Updated: 2026/11/03 20:46:36 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/04 14:47:47 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 // implementation does not handle int overflow
 // implementation not ready for Y2K38
-int	get_ms_since_start(struct timeval start)
+int	get_ms_since_timestamp(struct timeval start)
 {
 	struct timeval now;
 	int microsec;

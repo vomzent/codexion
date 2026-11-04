@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/04 13:50:24 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/04 15:21:19 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,6 @@
 # include <pthread.h>
 
 typedef struct	s_params {
-	struct timeval	program_start;
 	int				coders;
 	int 			burnout;
 	int				compile;
@@ -26,6 +25,12 @@ typedef struct	s_params {
 	int				cooldown;
 	int				scheduler;
 }	t_params;
+
+typedef struct	s_shared {
+	pthread_mutex_t	printer_lock;
+	struct timeval	program_start;
+	t_params		*prms;
+}	t_shared;
 
 typedef struct	s_dongle {
 	pthread_mutex_t	use_lock;
@@ -37,7 +42,7 @@ typedef struct	s_dongle {
 }	t_dongle;
 
 typedef struct	s_coder {
-	t_params			*params;
+	t_shared			*shrd;
 	int					id;
 	int					status;
 	pthread_mutex_t		scheduler_mutex;
@@ -45,12 +50,11 @@ typedef struct	s_coder {
 	t_dongle			*left_dongle;
 	t_dongle			*right_dongle;
 	struct timeval		last_compile;
-	pthread_mutex_t		*printer_mutex;
-	pthread_cond_t		*printer_cond;
 }	t_coder;
 
-int		get_ms_since_start(struct timeval start);
+int		get_ms_since_timestamp(struct timeval time);
 int		parse_arguments(t_params *prms, int argc, char **argv);
 void	*ft_malloc(size_t nmemb, size_t size);
-t_coder	*create_coder_structs(t_params *prms);
+t_coder	*create_coder_structs(t_shared *shrd);
+int locked_print(t_shared *shrd, int coder_id, char *action);
 #endif
