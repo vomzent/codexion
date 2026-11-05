@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/04 15:21:19 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/05 16:06:03 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,7 @@
 typedef struct	s_params {
 	int				coders;
 	int 			burnout;
-	int				compile;
-	int				debug;
-	int				refactor;
+	int				sleep_times[3];
 	int				win_condition;
 	int				cooldown;
 	int				scheduler;
@@ -57,4 +55,6 @@ int		parse_arguments(t_params *prms, int argc, char **argv);
 void	*ft_malloc(size_t nmemb, size_t size);
 t_coder	*create_coder_structs(t_shared *shrd);
 int locked_print(t_shared *shrd, int coder_id, char *action);
+void	*coder_main(void *arg);
+char	*cdx_itoa(int n);
 #endif

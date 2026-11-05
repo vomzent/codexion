@@ -6,12 +6,14 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/04 15:26:05 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/05 16:59:58 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <codexion.h>
-// from codexion import t_params, t_coder, pthread_mutex_init
+#include "codexion.h"
+// from codexion import t_params, t_coder, pthread_mutex_init, 
+#include <unistd.h>
+// from unistd import usleep
 
 t_coder	*create_coder_structs(t_shared *shrd)
 {
@@ -43,4 +45,46 @@ t_coder	*create_coder_structs(t_shared *shrd)
 	// 	ret = -1;
 	// }
 	return (coders);
+}
+
+int	coder_enter_state(t_coder *args, int state)
+{
+	char	*message;
+	int		sleep_time;
+	int		ms_to_burnout;
+
+	if (state == 0)
+		message = "is compiling";
+	else if (state == 1)
+		message = "is debugging";
+	else
+		message = "is refactoring";
+	locked_print(args->shrd, args->id, message);
+	sleep_time = args->shrd->prms->sleep_times[state];
+	ms_to_burnout = args->shrd->prms->burnout - get_ms_since_timestamp(args->last_compile);
+	if (ms_to_burnout < sleep_time)
+		sleep_time = ms_to_burnout;
+	if (sleep_time > 0)
+		usleep(sleep_time * 1000);
+	if (args->shrd->prms->burnout - get_ms_since_timestamp(args->last_compile) < 0)
+	{
+		locked_print(args->shrd, args->id, "Burned out");
+		return (-1);
+	}
+	return (0);
+}
+
+void	*coder_main(void *arg)
+{
+	t_coder *const	args = arg;
+	int				i;
+
+	i = -1;
+	while (++i < args->shrd->prms->win_condition)
+	{
+		coder_enter_state(args, 0);
+		coder_enter_state(args, 1);
+		coder_enter_state(args, 2);
+	}
+	return ((void *)66);
 }

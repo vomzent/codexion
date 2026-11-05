@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/11/03 20:46:40 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/05 16:07:46 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,17 +50,17 @@ int ms_arguments(t_params *prms, char **argv)
 
 	err = 0;
 	prms->burnout = valid_ms(argv[2]);
-	prms->compile = valid_ms(argv[3]);
-	prms->debug = valid_ms(argv[4]);
-	prms->refactor = valid_ms(argv[5]);
+	prms->sleep_times[0] = valid_ms(argv[3]);
+	prms->sleep_times[1] = valid_ms(argv[4]);
+	prms->sleep_times[2] = valid_ms(argv[5]);
 	prms->cooldown = valid_ms(argv[7]);
 	if (prms->burnout == -1)
 		err = "burnout";
-	if (prms->compile == -1)
+	if (prms->sleep_times[0] == -1)
 		err = "compile";
-	if(prms->debug == -1)
+	if(prms->sleep_times[1] == -1)
 		err = "debug";
-	if (prms->refactor == -1)
+	if (prms->sleep_times[2] == -1)
 		err = "refactor";
 	if (prms->cooldown == -1)
 		err = "cooldown";
