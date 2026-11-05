@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/05 16:56:07 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/05 17:36:29 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 // from stdlib import free
 #include "codexion.h"
 // from codexion.h import get_ms_since_start, t_params, create_coder_structs,
-// locked_print, ft_malloc
+// locked_print, cdx_malloc
 #include <pthread.h>
 // from pthread import pthread_create, pthread_join
 
@@ -38,7 +38,7 @@ int main(int argc, char **argv)
 		return (-1);
 	shrd.prms = &prms;
 	coders = create_coder_structs(&shrd);
-	threads = ft_malloc(prms.coders, sizeof(pthread_t));
+	threads = cdx_malloc(prms.coders, sizeof(pthread_t));
 	pthread_mutex_init(&shrd.printer_lock, 0);
 	// locked_print(&shrd, 1, "imports testing");
 	// locked_print(&shrd, 2, "is testing two");

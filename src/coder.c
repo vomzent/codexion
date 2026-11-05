@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/05 16:59:58 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/05 17:37:34 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 
 t_coder	*create_coder_structs(t_shared *shrd)
 {
-	t_coder *const	coders = ft_malloc(shrd->prms->coders, sizeof(t_coder));
+	t_coder *const	coders = cdx_malloc(shrd->prms->coders, sizeof(t_coder));
 	int				i;
 	
 	if (!coders)
@@ -68,7 +68,7 @@ int	coder_enter_state(t_coder *args, int state)
 		usleep(sleep_time * 1000);
 	if (args->shrd->prms->burnout - get_ms_since_timestamp(args->last_compile) < 0)
 	{
-		locked_print(args->shrd, args->id, "Burned out");
+		locked_print(args->shrd, args->id, "burned out");
 		return (-1);
 	}
 	return (0);
@@ -78,13 +78,15 @@ void	*coder_main(void *arg)
 {
 	t_coder *const	args = arg;
 	int				i;
+	int				state;
 
 	i = -1;
 	while (++i < args->shrd->prms->win_condition)
 	{
-		coder_enter_state(args, 0);
-		coder_enter_state(args, 1);
-		coder_enter_state(args, 2);
+		state = -1;
+		while (++state < 3)
+			if (coder_enter_state(args, state) == -1)
+				return ((void *)0);
 	}
 	return ((void *)66);
 }
