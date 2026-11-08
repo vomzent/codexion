@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/08 13:15:19 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/08 17:51:19 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,19 +24,25 @@ typedef struct	s_params {
 	int				scheduler;
 }	t_params;
 
+typed struct	s_queue_ticket {
+	int				request_time;
+	int				deadline;
+	pthread_mutex_t	*scheduler_mutex;
+	pthread_cond_t	*scheduler_cond;
+}	t_queue_ticket;
+
 typedef struct	s_shared {
 	pthread_mutex_t	printer_lock;
 	struct timeval	program_start;
-	t_params		*prms;
+	t_params		prms;
+	t_queue_ticket	queue[2];
 }	t_shared;
 
 typedef struct	s_dongle {
 	pthread_mutex_t	use_lock;
 	pthread_mutex_t	state_lock;
-	int				state;
-	struct timeval	last_use;
-	// pthread_mutex_t	*scheduler_mutex;
-	// pthread_cond_t	*scheduler_cond;
+	pthread_cond_t	cooldown_enable;
+	int				in_use;
 }	t_dongle;
 
 typedef struct	s_coder {

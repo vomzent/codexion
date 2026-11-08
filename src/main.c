@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/08 13:18:51 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/08 17:51:23 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,22 +28,20 @@
 int main(int argc, char **argv)
 {
 	t_shared			shrd;
-	t_params			prms;
 	t_coder				*coders;
 	pthread_t			*threads;
 	int					i;
 	void				*ret;
 
-	if (parse_arguments(&prms, argc, argv))
+	if (parse_arguments(&shrd.prms, argc, argv))
 		return (-1);
-	shrd.prms = &prms;
 	coders = create_coder_structs(&shrd);
-	threads = cdx_malloc(prms.coders, sizeof(pthread_t));
+	threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
 	if (!coders || !threads || pthread_mutex_init(&shrd.printer_lock, 0))
 		return (-1); //TODO HANDLE ERRORS GRACEFULLY
 	i = -1;
 	pthread_mutex_lock(&shrd.printer_lock);
-	while (++i < prms.coders)
+	while (++i < shrd.prms.coders)
 		if (pthread_create(&threads[i], 0, coder_main, &coders[i]))
 			break;
 	gettimeofday(&shrd.program_start, 0);
