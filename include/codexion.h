@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/05 17:36:53 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/08 13:15:19 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ typedef struct	s_dongle {
 typedef struct	s_coder {
 	t_shared			*shrd;
 	int					id;
-	int					status;
 	pthread_mutex_t		scheduler_mutex;
 	pthread_cond_t		scheduler_cond;
 	t_dongle			*left_dongle;
@@ -57,4 +56,5 @@ t_coder	*create_coder_structs(t_shared *shrd);
 int locked_print(t_shared *shrd, int coder_id, char *action);
 void	*coder_main(void *arg);
 char	*cdx_itoa(int n);
+int		coder_struct_destroy(t_coder *coders, int amount);
 #endif

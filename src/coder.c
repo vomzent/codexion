@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/05 17:37:34 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/08 13:18:07 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,8 +27,6 @@ t_coder	*create_coder_structs(t_shared *shrd)
 	{
 		coders[i].shrd = shrd;
 		coders[i].id = i + 1;
-		coders[i].status = 0;
-		coders[i].last_compile = shrd->program_start;
 		coders[i].left_dongle = 0;
 		coders[i].right_dongle = 0;
 		if (pthread_mutex_init(&coders[i].scheduler_mutex, 0) != 0)
@@ -47,7 +45,20 @@ t_coder	*create_coder_structs(t_shared *shrd)
 	return (coders);
 }
 
-int	coder_enter_state(t_coder *args, int state)
+int	coder_struct_destroy(t_coder *coders, int amount)
+{
+	int	i;
+
+	i = -1;
+	while(++i < amount)
+	{
+		pthread_mutex_destroy(&coders[i].scheduler_mutex);
+		pthread_cond_destroy(&coders[i].scheduler_cond);
+	}
+	return (0);
+}
+
+int	coder_enter_state(t_coder *self, int state)
 {
 	char	*message;
 	int		sleep_time;
@@ -59,16 +70,16 @@ int	coder_enter_state(t_coder *args, int state)
 		message = "is debugging";
 	else
 		message = "is refactoring";
-	locked_print(args->shrd, args->id, message);
-	sleep_time = args->shrd->prms->sleep_times[state];
-	ms_to_burnout = args->shrd->prms->burnout - get_ms_since_timestamp(args->last_compile);
+	locked_print(self->shrd, self->id, message);
+	sleep_time = self->shrd->prms->sleep_times[state];
+	ms_to_burnout = self->shrd->prms->burnout - get_ms_since_timestamp(self->last_compile);
 	if (ms_to_burnout < sleep_time)
 		sleep_time = ms_to_burnout;
 	if (sleep_time > 0)
 		usleep(sleep_time * 1000);
-	if (args->shrd->prms->burnout - get_ms_since_timestamp(args->last_compile) < 0)
+	if (self->shrd->prms->burnout - get_ms_since_timestamp(self->last_compile) < 0)
 	{
-		locked_print(args->shrd, args->id, "burned out");
+		locked_print(self->shrd, self->id, "burned out");
 		return (-1);
 	}
 	return (0);
@@ -76,17 +87,19 @@ int	coder_enter_state(t_coder *args, int state)
 
 void	*coder_main(void *arg)
 {
-	t_coder *const	args = arg;
+	t_coder *const	self = arg;
 	int				i;
 	int				state;
 
+	pthread_mutex_lock(&self->shrd->printer_lock);
+	pthread_mutex_unlock(&self->shrd->printer_lock);
 	i = -1;
-	while (++i < args->shrd->prms->win_condition)
+	while (++i < self->shrd->prms->win_condition)
 	{
 		state = -1;
 		while (++state < 3)
-			if (coder_enter_state(args, state) == -1)
-				return ((void *)0);
+			if (coder_enter_state(self, state) == -1)
+				return (pthread_mutex_unlock(&self->scheduler_mutex), (void *)0);
 	}
 	return ((void *)66);
 }
