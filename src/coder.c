@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/12 16:07:41 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/12 19:41:47 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,17 +60,10 @@ int	coder_struct_destroy(t_coder *coders, int amount)
 
 int	coder_enter_state(t_coder *self, int state)
 {
-	char	*message;
 	int		sleep_time;
 	int		ms_to_burnout;
 
-	if (state == 0)
-		message = "is compiling";
-	else if (state == 1)
-		message = "is debugging";
-	else
-		message = "is refactoring";
-	locked_print(self->shrd, self->id, message);
+	locked_print(self->shrd, self->id, state);
 	sleep_time = self->shrd->prms.sleep_times[state];
 	ms_to_burnout = self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile);
 	if (ms_to_burnout < sleep_time)
@@ -79,8 +72,7 @@ int	coder_enter_state(t_coder *self, int state)
 		usleep(sleep_time * 1000);
 	if (self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile) < 0)
 	{
-		self->shrd->simulation_active = 0;
-		locked_print(self->shrd, self->id, "burned out");
+		locked_print(self->shrd, self->id, 4);
 		return (-1);
 	}
 	return (0);
