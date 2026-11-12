@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/08 17:51:23 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/12 16:59:32 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,8 @@
 // from stdlib import free
 #include "codexion.h"
 // from codexion.h import get_ms_since_start, t_params, create_coder_structs,
-// locked_print, cdx_malloc
+// locked_print, cdx_malloc, t_dongle coder_struct_destroy,
+// dongle_struct_destroy
 #include <pthread.h>
 // from pthread import pthread_create, pthread_join, pthread_mutex_init,
 // pthread_mutex_lock, pthread_mutex_unlock, pthread_mutex_destroy
@@ -29,29 +30,48 @@ int main(int argc, char **argv)
 {
 	t_shared			shrd;
 	t_coder				*coders;
-	pthread_t			*threads;
+	pthread_t			*cdr_threads;
+	t_dongle			*dongles;
+	pthread_t			*dgl_threads;
 	int					i;
 	void				*ret;
 
 	if (parse_arguments(&shrd.prms, argc, argv))
 		return (-1);
+	shrd.simulation_active = 1;
 	coders = create_coder_structs(&shrd);
-	threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
-	if (!coders || !threads || pthread_mutex_init(&shrd.printer_lock, 0))
+	cdr_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
+	dongles = create_dongle_structs(&shrd);
+	dgl_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
+	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.printer_lock, 0) ||
+		!dongles || !dgl_threads)
 		return (-1); //TODO HANDLE ERRORS GRACEFULLY
 	i = -1;
 	pthread_mutex_lock(&shrd.printer_lock);
 	while (++i < shrd.prms.coders)
-		if (pthread_create(&threads[i], 0, coder_main, &coders[i]))
+		if (pthread_create(&dgl_threads[i], 0, dongle_main, &dongles[i]))
 			break;
+	i = -1;
+	while (++i < shrd.prms.coders)
+		if (pthread_create(&cdr_threads[i], 0, coder_main, &coders[i]))
+			break;
+		// TODO ACTUALLY HANDLE ERRORS
 	gettimeofday(&shrd.program_start, 0);
 	pthread_mutex_unlock(&shrd.printer_lock);
 	while (--i > -1)
-		if (pthread_join(threads[i], (void *)&ret))
+		if (pthread_join(cdr_threads[i], (void *)&ret))
 			printf("retval: %p\n", ret);
+	while (++i < shrd.prms.coders)
+	{
+		pthread_cond_signal(&dongles[i].cooldown_activate);
+		pthread_join(dgl_threads[i], (void *)&ret);
+	}
 	pthread_mutex_destroy(&shrd.printer_lock);
-	coder_struct_destroy(coders, prms.coders);
+	coder_struct_destroy(coders, shrd.prms.coders);
+	dongle_struct_destroy(dongles, shrd.prms.coders);
 	free(coders);
-	free(threads);
+	free(cdr_threads);
+	free(dongles);
+	free(dgl_threads);
 	return (0);
 }

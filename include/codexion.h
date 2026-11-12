@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/08 17:51:19 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/12 16:54:54 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,8 @@ typedef struct	s_params {
 	int				scheduler;
 }	t_params;
 
-typed struct	s_queue_ticket {
+typedef struct	s_queue_ticket {
+	int				coder_id;
 	int				request_time;
 	int				deadline;
 	pthread_mutex_t	*scheduler_mutex;
@@ -35,14 +36,17 @@ typedef struct	s_shared {
 	pthread_mutex_t	printer_lock;
 	struct timeval	program_start;
 	t_params		prms;
-	t_queue_ticket	queue[2];
+	int				simulation_active;
+	// t_queue_ticket	queue[2];
 }	t_shared;
 
 typedef struct	s_dongle {
+	t_shared		*shrd;
 	pthread_mutex_t	use_lock;
 	pthread_mutex_t	state_lock;
-	pthread_cond_t	cooldown_enable;
+	pthread_cond_t	cooldown_activate;
 	int				in_use;
+	t_queue_ticket	heap[2];
 }	t_dongle;
 
 typedef struct	s_coder {
@@ -63,4 +67,7 @@ int locked_print(t_shared *shrd, int coder_id, char *action);
 void	*coder_main(void *arg);
 char	*cdx_itoa(int n);
 int		coder_struct_destroy(t_coder *coders, int amount);
+t_dongle	*create_dongle_structs(t_shared *s);
+int	dongle_struct_destroy(t_dongle *dongles, int amount);
+void *dongle_main(void *arg);
 #endif

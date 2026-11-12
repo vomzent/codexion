@@ -1,12 +1,12 @@
 NAME=codexion
 DEBUG=test
 SRC_DIR= src
-SRC_FILES= main.c parsing.c time.c utils.c coder.c print.c
+SRC_FILES= main.c parsing.c time.c utils.c coder.c print.c dongles.c
 INCLUDE_DIR=include
 SRC= $(SRC_FILES:%=$(SRC_DIR)/%)
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -pthread -I$(INCLUDE_DIR)
+CFLAGS = -Wall -Wextra -Werror -pthread -I$(INCLUDE_DIR) #-fsanitize=thread
 
 OBJ_DIR = obj
 OBJ = $(SRC_FILES:%.c=$(OBJ_DIR)/%.o)
