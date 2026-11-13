@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/13 19:30:19 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 20:38:02 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ typedef struct	s_queue_ticket {
 }	t_queue_ticket;
 
 typedef struct	s_shared {
-	pthread_mutex_t	printer_lock;
+	pthread_mutex_t	shared_lock;
 	struct timeval	program_start;
 	t_params		prms;
 	int				simulation_active;

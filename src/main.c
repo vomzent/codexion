@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/13 19:01:45 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 20:53:41 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,11 +43,11 @@ int main(int argc, char **argv)
 	dgl_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
 	coders = create_coder_structs(&shrd, dongles);
 	cdr_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
-	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.printer_lock, 0) ||
+	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.shared_lock, 0) ||
 		!dongles || !dgl_threads)
 		return (-1); //TODO HANDLE ERRORS GRACEFULLY
 	i = -1;
-	pthread_mutex_lock(&shrd.printer_lock);
+	pthread_mutex_lock(&shrd.shared_lock);
 	while (++i < shrd.prms.coders)
 		if (pthread_create(&dgl_threads[i], 0, dongle_main, &dongles[i]))
 			break;
@@ -57,16 +57,18 @@ int main(int argc, char **argv)
 			break;
 		// TODO ACTUALLY HANDLE ERRORS
 	gettimeofday(&shrd.program_start, 0);
-	pthread_mutex_unlock(&shrd.printer_lock);
+	pthread_mutex_unlock(&shrd.shared_lock);
 	while (--i > -1)
 		if (pthread_join(cdr_threads[i], (void *)&ret))
 			printf("retval: %p\n", ret);
 	while (++i < shrd.prms.coders)
 	{
+		pthread_mutex_lock(&dongles[i].use_lock);
 		pthread_cond_signal(&dongles[i].cooldown_activate);
+		pthread_mutex_unlock(&dongles[i].use_lock);
 		pthread_join(dgl_threads[i], (void *)&ret);
 	}
-	pthread_mutex_destroy(&shrd.printer_lock);
+	pthread_mutex_destroy(&shrd.shared_lock);
 	coder_struct_destroy(coders, shrd.prms.coders);
 	dongle_struct_destroy(dongles, shrd.prms.coders);
 	free(coders);

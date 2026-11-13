@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 14:11:05 by vcoevert                           404   */
-/*   Updated: 2026/11/12 19:41:28 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 20:46:25 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ int locked_print(t_shared *shrd, int coder_id, char state)
 		message = "has taken a dongle";
 	else
 		message = "burned out";
-	pthread_mutex_lock(&shrd->printer_lock);
+	pthread_mutex_lock(&shrd->shared_lock);
 	ms = cdx_itoa(get_ms_since_timestamp(shrd->program_start));
 	id = cdx_itoa(coder_id);
 	if (ms  && id && shrd->simulation_active)
@@ -57,6 +57,6 @@ int locked_print(t_shared *shrd, int coder_id, char state)
 	free(id);
 	if (state == 4)
 		shrd->simulation_active = 0;
-	pthread_mutex_unlock(&shrd->printer_lock);
+	pthread_mutex_unlock(&shrd->shared_lock);
 	return (ret);
 }
