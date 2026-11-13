@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/12 19:39:36 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 19:30:19 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ typedef struct	s_dongle {
 	pthread_mutex_t	state_lock;
 	pthread_cond_t	cooldown_activate;
 	int				in_use;
+	int				id;
 	t_queue_ticket	heap[2];
 }	t_dongle;
 
@@ -54,15 +55,15 @@ typedef struct	s_coder {
 	int					id;
 	pthread_mutex_t		scheduler_mutex;
 	pthread_cond_t		scheduler_cond;
-	t_dongle			*left_dongle;
-	t_dongle			*right_dongle;
+	t_dongle			*first_dongle;
+	t_dongle			*second_dongle;
 	struct timeval		last_compile;
 }	t_coder;
 
 int		get_ms_since_timestamp(struct timeval time);
 int		parse_arguments(t_params *prms, int argc, char **argv);
 void	*cdx_malloc(size_t nmemb, size_t size);
-t_coder	*create_coder_structs(t_shared *shrd);
+t_coder	*create_coder_structs(t_shared *shrd, t_dongle *dongles);
 int locked_print(t_shared *shrd, int coder_id, char state);
 void	*coder_main(void *arg);
 char	*cdx_itoa(int n);

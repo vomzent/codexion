@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/12 16:59:32 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 19:01:45 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,10 +39,10 @@ int main(int argc, char **argv)
 	if (parse_arguments(&shrd.prms, argc, argv))
 		return (-1);
 	shrd.simulation_active = 1;
-	coders = create_coder_structs(&shrd);
-	cdr_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
 	dongles = create_dongle_structs(&shrd);
 	dgl_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
+	coders = create_coder_structs(&shrd, dongles);
+	cdr_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
 	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.printer_lock, 0) ||
 		!dongles || !dgl_threads)
 		return (-1); //TODO HANDLE ERRORS GRACEFULLY

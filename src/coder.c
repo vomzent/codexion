@@ -6,16 +6,19 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/12 19:41:47 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/13 19:49:39 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <stdio.h>
+// TODO REMOVE
 
 #include "codexion.h"
 // from codexion import t_params, t_coder, pthread_mutex_init, 
 #include <unistd.h>
 // from unistd import usleep
 
-t_coder	*create_coder_structs(t_shared *shrd)
+t_coder	*create_coder_structs(t_shared *shrd, t_dongle *dongles)
 {
 	t_coder *const	coders = cdx_malloc(shrd->prms.coders, sizeof(t_coder));
 	int				i;
@@ -27,8 +30,8 @@ t_coder	*create_coder_structs(t_shared *shrd)
 	{
 		coders[i].shrd = shrd;
 		coders[i].id = i + 1;
-		coders[i].left_dongle = 0;
-		coders[i].right_dongle = 0;
+		coders[i].first_dongle = &dongles[(i + (1 & (i % 2))) % shrd->prms.coders];
+		coders[i].second_dongle = &dongles[(i + (1 ^ (i % 2))) % shrd->prms.coders];
 		if (pthread_mutex_init(&coders[i].scheduler_mutex, 0) != 0)
 			break;
 		if (pthread_cond_init(&coders[i].scheduler_cond, 0) != 0)
@@ -78,6 +81,19 @@ int	coder_enter_state(t_coder *self, int state)
 	return (0);
 }
 
+int	coder_enter_compile_state(t_coder *self)
+{
+	pthread_mutex_lock(&self->scheduler_mutex);
+	pthread_mutex_lock(&self->first_dongle->state_lock);
+	printf("coder %i has taken dongle %i\n", self->id, self->first_dongle->id);
+	pthread_mutex_unlock(&self->first_dongle->state_lock);
+	pthread_mutex_lock(&self->second_dongle->state_lock);
+	printf("coder %i has taken dongle %i\n", self->id, self->second_dongle->id);
+	pthread_mutex_unlock(&self->second_dongle->state_lock);
+	pthread_mutex_unlock(&self->scheduler_mutex);
+	return (0);
+}
+
 void	*coder_main(void *arg)
 {
 	t_coder *const	self = arg;
@@ -92,7 +108,9 @@ void	*coder_main(void *arg)
 	{
 		state = -1;
 		while (++state < 3)
-			if (coder_enter_state(self, state) == -1)
+			if (state == 0) 
+				coder_enter_compile_state(self);
+			else if (coder_enter_state(self, state) == -1)
 				return ((void *)0);
 	}
 	return ((void *)66);
