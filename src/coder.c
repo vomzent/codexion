@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/13 20:41:21 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 00:09:54 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,7 +104,8 @@ void	*coder_main(void *arg)
 	self->last_compile = self->shrd->program_start;
 	pthread_mutex_unlock(&self->shrd->shared_lock);
 	i = -1;
-	while (++i < self->shrd->prms.win_condition && self->shrd->simulation_active)
+	while (++i < self->shrd->prms.win_condition &&
+			get_simulation_active(self->shrd))
 	{
 		state = -1;
 		while (++state < 3)

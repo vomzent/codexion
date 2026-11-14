@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                                            */
-/*   print.c                                                                  */
+/*   shared.c                                                                 */
 /*                                                                            */
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 14:11:05 by vcoevert                           404   */
-/*   Updated: 2026/11/13 20:46:25 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 00:11:42 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,23 @@
 // from string import strlen
 #include <stdlib.h>
 // from stdlib import free
+
+int	get_simulation_active(t_shared *shrd)
+{
+	int	ret;
+
+	pthread_mutex_lock(&shrd->shared_lock);
+	ret = shrd->simulation_active;
+	pthread_mutex_unlock(&shrd->shared_lock);
+	return (ret);
+}
+
+void	set_simulation_active(t_shared *shrd, int value)
+{
+	pthread_mutex_lock(&shrd->shared_lock);
+	shrd->simulation_active = value;
+	pthread_mutex_unlock(&shrd->shared_lock);
+}
 
 int locked_print(t_shared *shrd, int coder_id, char state)
 {

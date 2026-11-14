@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/13 20:38:02 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 00:12:17 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,4 +71,6 @@ int		coder_struct_destroy(t_coder *coders, int amount);
 t_dongle	*create_dongle_structs(t_shared *s);
 int	dongle_struct_destroy(t_dongle *dongles, int amount);
 void *dongle_main(void *arg);
+int	get_simulation_active(t_shared *shrd);
+void	set_simulation_active(t_shared *shrd, int value);
 #endif

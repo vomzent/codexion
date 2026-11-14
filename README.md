@@ -7,7 +7,7 @@ It demonstrates a worst case scenario of threads fighting over resources to stay
 
 ## scheduleridea
 coder wants to compile:
-	lock schedule mutex
+	lock coder schedule mutex
 	check if both dongles are being used or have queue:
 		put self in queues
 		unlock schedule mutex and wait on schedule cond for burnout ms
@@ -26,7 +26,7 @@ coder wants to compile:
 			die
 	else:
 		remove self from dongle queues
-		lock both dongles
+        lock dongle mutex
 		start compiling
 		start timer thread
 		unlock both dongles
@@ -38,11 +38,26 @@ timer thread gets created:
 		wakes up and locks dongle
 		sleeps cooldown ms
 		if queue:
+            lock coder schedule mutex
 			wake up coder
+            unlock coder schedule mutex
 
-dongle isnt used and doesnt have a queue:
-	dongle gets used
-
+dongle check logic:
+    if even (has to be done with bitwise operand):
+        lock right dongle status mutex
+        if used or has queue and not first in queue:
+            put self in queue
+            unlock right dongle status mutex
+        lock left dongle status mutex
+        if used or in queue and not first in queue:
+            put self in queue
+            unlock left and right donle status mutex
+        if both dongles locked:
+            return true
+        else
+            reutrn false
+    else:
+        same thing but left dongle first
 
 ## sources
 

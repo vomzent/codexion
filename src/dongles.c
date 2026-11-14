@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/13 19:19:29 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 00:25:15 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,9 @@
 
 #include "codexion.h"
 // from codexion include t_dongle, cdx_malloc, pthread_create, 
-// pthread_mutex_unlock, pthread_mutex_lock, pthread_cond_wait
-// pthread_cond_init, pthread_mutex_destroy
+// pthread_mutex_unlock, pthread_mutex_lock, pthread_cond_wait,
+// pthread_cond_init, pthread_mutex_destroy, get_simulation_active,
+// set_simulation_active
 #include <unistd.h>
 // from unistd include usleep
 
@@ -78,11 +79,11 @@ void *dongle_main(void *arg)
 	pthread_mutex_lock(&self->state_lock);
 	self->in_use = 0;
 	pthread_mutex_unlock(&self->state_lock);
-	while(self->shrd->simulation_active)
+	while(get_simulation_active(self->shrd))
 	{
 		write(1, "Going to sleep\n", strlen("GOING TO SLEEP1"));
 		pthread_cond_wait(&self->cooldown_activate, &self->use_lock);
-		if (!self->shrd->simulation_active)
+		if (!get_simulation_active(self->shrd))
 			break;
 		write(1, "Entering cooldown\n", strlen("ENTERINT COLDOWON1"));
 		pthread_mutex_lock(&self->state_lock);

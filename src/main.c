@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/13 20:53:41 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 00:42:10 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@
 #include "codexion.h"
 // from codexion.h import get_ms_since_start, t_params, create_coder_structs,
 // locked_print, cdx_malloc, t_dongle coder_struct_destroy,
-// dongle_struct_destroy
+// dongle_struct_destroy, set_simulation_active
 #include <pthread.h>
 // from pthread import pthread_create, pthread_join, pthread_mutex_init,
 // pthread_mutex_lock, pthread_mutex_unlock, pthread_mutex_destroy
@@ -61,6 +61,7 @@ int main(int argc, char **argv)
 	while (--i > -1)
 		if (pthread_join(cdr_threads[i], (void *)&ret))
 			printf("retval: %p\n", ret);
+	set_simulation_active(&shrd, 0);
 	while (++i < shrd.prms.coders)
 	{
 		pthread_mutex_lock(&dongles[i].use_lock);
