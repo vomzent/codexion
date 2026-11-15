@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/15 00:09:54 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/15 11:02:14 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,7 @@ int	coder_enter_state(t_coder *self, int state)
 		sleep_time = ms_to_burnout;
 	if (sleep_time > 0)
 		usleep(sleep_time * 1000);
-	if (self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile) < 0)
+	if (self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile) <= 0)
 	{
 		locked_print(self->shrd, self->id, 4);
 		return (-1);
@@ -83,6 +83,8 @@ int	coder_enter_state(t_coder *self, int state)
 
 int	coder_enter_compile_state(t_coder *self)
 {
+	int	ret;
+
 	pthread_mutex_lock(&self->scheduler_mutex);
 	pthread_mutex_lock(&self->first_dongle->state_lock);
 	printf("coder %i has taken dongle %i\n", self->id, self->first_dongle->id);
@@ -91,7 +93,9 @@ int	coder_enter_compile_state(t_coder *self)
 	printf("coder %i has taken dongle %i\n", self->id, self->second_dongle->id);
 	pthread_mutex_unlock(&self->second_dongle->state_lock);
 	pthread_mutex_unlock(&self->scheduler_mutex);
-	return (0);
+	gettimeofday(&self->last_compile, 0);
+	ret = coder_enter_state(self, 0);
+	return (ret);
 }
 
 void	*coder_main(void *arg)
@@ -109,8 +113,10 @@ void	*coder_main(void *arg)
 	{
 		state = -1;
 		while (++state < 3)
-			if (state == 0) 
-				coder_enter_compile_state(self);
+			if (state == 0) {
+				if (coder_enter_compile_state(self) == -1)
+					return ((void *)0);
+			}
 			else if (coder_enter_state(self, state) == -1)
 				return ((void *)0);
 	}

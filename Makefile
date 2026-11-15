@@ -6,7 +6,7 @@ INCLUDE_DIR=include
 SRC= $(SRC_FILES:%=$(SRC_DIR)/%)
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -pthread -I$(INCLUDE_DIR) #-fsanitize=thread
+CFLAGS = -Wall -Wextra -Werror -pthread -I$(INCLUDE_DIR) -fsanitize=thread
 
 OBJ_DIR = obj
 OBJ = $(SRC_FILES:%.c=$(OBJ_DIR)/%.o)
