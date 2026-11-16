@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/16 15:10:55 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/16 15:42:27 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -126,7 +126,7 @@ int	coder_enter_compile_state(t_coder *self)
 			checks += coder_try_locking_dongle(self, self->first_dongle);
 		if ((checks & 1) && !(checks & 2))
 			checks += coder_try_locking_dongle(self, self->second_dongle) << 1;
-		if ((checks & 3) && coder_ms_to_burnout(self) > 0)
+		if ((checks & 3) == 3 && coder_ms_to_burnout(self) > 0)
 		{
 			gettimeofday(&self->last_compile, 0);
 			pthread_mutex_unlock(&self->scheduler_mutex);

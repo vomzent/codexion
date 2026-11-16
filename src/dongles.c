@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/15 00:25:15 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/16 15:37:17 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,11 +81,9 @@ void *dongle_main(void *arg)
 	pthread_mutex_unlock(&self->state_lock);
 	while(get_simulation_active(self->shrd))
 	{
-		write(1, "Going to sleep\n", strlen("GOING TO SLEEP1"));
 		pthread_cond_wait(&self->cooldown_activate, &self->use_lock);
 		if (!get_simulation_active(self->shrd))
 			break;
-		write(1, "Entering cooldown\n", strlen("ENTERINT COLDOWON1"));
 		pthread_mutex_lock(&self->state_lock);
 		self->in_use = 1;
 		pthread_mutex_unlock(&self->state_lock);
