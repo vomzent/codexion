@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/15 11:02:14 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/16 15:10:55 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,8 @@
 // TODO REMOVE
 
 #include "codexion.h"
-// from codexion import t_params, t_coder, pthread_mutex_init, 
+// from codexion import t_params, t_coder, pthread_mutex_init, t_dongle
+// pthread_mutex_lock, pthread_cond_timedwait, pthread_cond_signal
 #include <unistd.h>
 // from unistd import usleep
 
@@ -61,19 +62,26 @@ int	coder_struct_destroy(t_coder *coders, int amount)
 	return (0);
 }
 
+int	coder_ms_to_burnout(t_coder *self)
+{
+	return (self->shrd->prms.burnout -
+			get_ms_since_timestamp(self->last_compile));
+}
+
 int	coder_enter_state(t_coder *self, int state)
 {
 	int		sleep_time;
 	int		ms_to_burnout;
 
-	locked_print(self->shrd, self->id, state);
+	ms_to_burnout = coder_ms_to_burnout(self);
+	if (ms_to_burnout)
+		locked_print(self->shrd, self->id, state);
 	sleep_time = self->shrd->prms.sleep_times[state];
-	ms_to_burnout = self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile);
 	if (ms_to_burnout < sleep_time)
 		sleep_time = ms_to_burnout;
 	if (sleep_time > 0)
 		usleep(sleep_time * 1000);
-	if (self->shrd->prms.burnout - get_ms_since_timestamp(self->last_compile) <= 0)
+	if (coder_ms_to_burnout(self) <= 0)
 	{
 		locked_print(self->shrd, self->id, 4);
 		return (-1);
@@ -81,21 +89,60 @@ int	coder_enter_state(t_coder *self, int state)
 	return (0);
 }
 
+int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
+{
+	pthread_mutex_lock(&dongle->state_lock);
+	if (!dongle->in_use) //|| prioriy_is_first(dongle, coder))
+	{
+		dongle->in_use = 1;
+		pthread_mutex_lock(&dongle->use_lock);
+		// remove self from dongle queue
+		locked_print(self->shrd, self->id, 3);
+		pthread_mutex_unlock(&dongle->state_lock);
+		return (1);
+	}
+	//put self in priority queue if not inside already
+	pthread_mutex_unlock(&dongle->state_lock);
+	return (0);
+}
+
+void	coder_unlock_dongle(t_dongle *dongle)
+{
+	pthread_mutex_lock(&dongle->state_lock);
+	pthread_cond_signal(&dongle->cooldown_activate);
+	pthread_mutex_unlock(&dongle->use_lock);
+	pthread_mutex_unlock(&dongle->state_lock);
+}
+
 int	coder_enter_compile_state(t_coder *self)
 {
-	int	ret;
+	int	checks;
 
+	checks = 0;
 	pthread_mutex_lock(&self->scheduler_mutex);
-	pthread_mutex_lock(&self->first_dongle->state_lock);
-	printf("coder %i has taken dongle %i\n", self->id, self->first_dongle->id);
-	pthread_mutex_unlock(&self->first_dongle->state_lock);
-	pthread_mutex_lock(&self->second_dongle->state_lock);
-	printf("coder %i has taken dongle %i\n", self->id, self->second_dongle->id);
-	pthread_mutex_unlock(&self->second_dongle->state_lock);
-	pthread_mutex_unlock(&self->scheduler_mutex);
-	gettimeofday(&self->last_compile, 0);
-	ret = coder_enter_state(self, 0);
-	return (ret);
+	while (coder_ms_to_burnout(self) > 0)
+	{
+		if (!(checks & 1))
+			checks += coder_try_locking_dongle(self, self->first_dongle);
+		if ((checks & 1) && !(checks & 2))
+			checks += coder_try_locking_dongle(self, self->second_dongle) << 1;
+		if ((checks & 3) && coder_ms_to_burnout(self) > 0)
+		{
+			gettimeofday(&self->last_compile, 0);
+			pthread_mutex_unlock(&self->scheduler_mutex);
+			checks += (!coder_enter_state(self, 0)) << 2;
+			break;
+		}
+		// else
+		// 	pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex);
+	}
+	if (checks & 1)
+		coder_unlock_dongle(self->first_dongle);
+	if (checks & 2)
+		coder_unlock_dongle(self->second_dongle);
+	if (!(checks & 4))
+		locked_print(self->shrd, self->id, 4);
+	return (checks & 4);
 }
 
 void	*coder_main(void *arg)
@@ -113,7 +160,8 @@ void	*coder_main(void *arg)
 	{
 		state = -1;
 		while (++state < 3)
-			if (state == 0) {
+			if (state == 0)
+			{
 				if (coder_enter_compile_state(self) == -1)
 					return ((void *)0);
 			}

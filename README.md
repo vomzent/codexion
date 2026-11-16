@@ -66,6 +66,7 @@ My peers!!!! Including but not limited to:
 - ivan-der
 - maavan-d
 - mgroos
+- mshulgin
 - odschreu
 
 https://www.man7.org/linux/man-pages/man3/pthread_create.3.html
@@ -78,3 +79,5 @@ https://stackoverflow.com/questions/3220277/what-do-the-makefile-symbols-and-mea
 https://csresources.github.io/SystemProgrammingWiki/SystemProgramming/Deadlock,-Part-2:-Deadlock-Conditions/
 https://codexion-visualizer.sacha-dev.me/
 https://github.com/dotijger/codexion
+https://www.geeksforgeeks.org/c/bitwise-operators-in-c-cpp/
+https://www.geeksforgeeks.org/dsa/heap-sort/
