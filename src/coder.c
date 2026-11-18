@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/16 15:42:27 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/18 12:55:06 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,10 +108,10 @@ int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
 
 void	coder_unlock_dongle(t_dongle *dongle)
 {
-	pthread_mutex_lock(&dongle->state_lock);
+	// pthread_mutex_lock(&dongle->state_lock);
 	pthread_cond_signal(&dongle->cooldown_activate);
+	// pthread_mutex_unlock(&dongle->state_lock);
 	pthread_mutex_unlock(&dongle->use_lock);
-	pthread_mutex_unlock(&dongle->state_lock);
 }
 
 int	coder_enter_compile_state(t_coder *self)
@@ -129,19 +129,20 @@ int	coder_enter_compile_state(t_coder *self)
 		if ((checks & 3) == 3 && coder_ms_to_burnout(self) > 0)
 		{
 			gettimeofday(&self->last_compile, 0);
-			pthread_mutex_unlock(&self->scheduler_mutex);
 			checks += (!coder_enter_state(self, 0)) << 2;
 			break;
 		}
 		// else
 		// 	pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex);
 	}
+	pthread_mutex_unlock(&self->scheduler_mutex);
+	if (!(checks & 4))
+		locked_print(self->shrd, self->id, 4);
+	printf("\n\n%i %i\n", self->id, checks);
 	if (checks & 1)
 		coder_unlock_dongle(self->first_dongle);
 	if (checks & 2)
 		coder_unlock_dongle(self->second_dongle);
-	if (!(checks & 4))
-		locked_print(self->shrd, self->id, 4);
 	return (checks & 4);
 }
 
