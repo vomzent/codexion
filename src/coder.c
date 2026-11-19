@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/19 11:38:47 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/19 13:23:22 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,7 +116,8 @@ void	coder_unlock_dongle(t_dongle *dongle)
 
 int	coder_enter_compile_state(t_coder *self)
 {
-	int	checks;
+	int				checks;
+	struct timespec	burnouttime;
 
 	checks = 0;
 	pthread_mutex_lock(&self->scheduler_mutex);
@@ -134,10 +135,10 @@ int	coder_enter_compile_state(t_coder *self)
 		}
 		else
 		{
-			usleep(1000);
+			burnouttime = get_timespec_from_ms(coder_ms_to_burnout(self));
+			pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex,
+					&burnouttime);
 		}
-		// else
-		// 	pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex);
 	}
 	pthread_mutex_unlock(&self->scheduler_mutex);
 	if (!(checks & 4))

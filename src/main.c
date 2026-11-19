@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/15 00:42:10 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/19 13:24:12 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,12 @@ int main(int argc, char **argv)
 	pthread_t			*dgl_threads;
 	int					i;
 	void				*ret;
+	// struct timeval		time;
 
+	// gettimeofday(&time, 0);
+	// printf("time %li\nusec %li\n", time.tv_sec, time.tv_usec);
+	// time = get_timestamp_from_ms(2500);
+	// printf("time %li\nusec %li\n", time.tv_sec, time.tv_usec);
 	if (parse_arguments(&shrd.prms, argc, argv))
 		return (-1);
 	shrd.simulation_active = 1;

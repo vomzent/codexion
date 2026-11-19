@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:35:09 by vcoevert                           404   */
-/*   Updated: 2026/11/05 17:34:48 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/19 12:19:23 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,4 +68,19 @@ char	*cdx_itoa(int n)
 		size--;
 	}
 	return (str);
+}
+
+void	*cdx_memset(void *s, int c, size_t n)
+{
+	unsigned char	*ptr;
+	size_t			i;
+
+	i = 0;
+	ptr = s;
+	while (i < n)
+	{
+		ptr[i] = (unsigned char)c;
+		i++;
+	}
+	return (s);
 }
