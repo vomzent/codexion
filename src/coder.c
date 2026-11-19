@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/18 12:55:06 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/19 11:38:47 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,13 +132,17 @@ int	coder_enter_compile_state(t_coder *self)
 			checks += (!coder_enter_state(self, 0)) << 2;
 			break;
 		}
+		else
+		{
+			usleep(1000);
+		}
 		// else
 		// 	pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex);
 	}
 	pthread_mutex_unlock(&self->scheduler_mutex);
 	if (!(checks & 4))
 		locked_print(self->shrd, self->id, 4);
-	printf("\n\n%i %i\n", self->id, checks);
+	// printf("\n\n%i %i\n", self->id, checks);
 	if (checks & 1)
 		coder_unlock_dongle(self->first_dongle);
 	if (checks & 2)
