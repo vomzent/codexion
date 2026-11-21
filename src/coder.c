@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/19 13:23:22 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/21 19:31:06 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,16 +92,17 @@ int	coder_enter_state(t_coder *self, int state)
 int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->state_lock);
-	if (!dongle->in_use) //|| prioriy_is_first(dongle, coder))
+	if (!dongle->in_use && first_in_queue(dongle, self))
 	{
 		dongle->in_use = 1;
 		pthread_mutex_lock(&dongle->use_lock);
-		// remove self from dongle queue
+		remove_from_queue(dongle);
 		locked_print(self->shrd, self->id, 3);
 		pthread_mutex_unlock(&dongle->state_lock);
 		return (1);
 	}
-	//put self in priority queue if not inside already
+	if (!coder_in_queue(self, dongle))
+		add_to_queue(self, dongle);
 	pthread_mutex_unlock(&dongle->state_lock);
 	return (0);
 }
@@ -143,7 +144,6 @@ int	coder_enter_compile_state(t_coder *self)
 	pthread_mutex_unlock(&self->scheduler_mutex);
 	if (!(checks & 4))
 		locked_print(self->shrd, self->id, 4);
-	// printf("\n\n%i %i\n", self->id, checks);
 	if (checks & 1)
 		coder_unlock_dongle(self->first_dongle);
 	if (checks & 2)

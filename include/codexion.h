@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/19 13:23:46 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/21 19:37:02 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,7 @@ typedef struct	s_params {
 
 typedef struct	s_queue_ticket {
 	int				coder_id;
-	int				request_time;
-	int				deadline;
+	int				priority_val;
 	pthread_mutex_t	*scheduler_mutex;
 	pthread_cond_t	*scheduler_cond;
 }	t_queue_ticket;
@@ -37,8 +36,12 @@ typedef struct	s_shared {
 	struct timeval	program_start;
 	t_params		prms;
 	int				simulation_active;
-	// t_queue_ticket	queue[2];
 }	t_shared;
+
+typedef struct	s_heap {
+	t_queue_ticket	array[2];
+	int				size;
+}	t_heap;
 
 typedef struct	s_dongle {
 	t_shared		*shrd;
@@ -47,7 +50,7 @@ typedef struct	s_dongle {
 	pthread_cond_t	cooldown_activate;
 	int				in_use;
 	int				id;
-	t_queue_ticket	heap[2];
+	t_heap			heap;
 }	t_dongle;
 
 typedef struct	s_coder {
@@ -75,4 +78,11 @@ int	dongle_struct_destroy(t_dongle *dongles, int amount);
 void *dongle_main(void *arg);
 int	get_simulation_active(t_shared *shrd);
 void	set_simulation_active(t_shared *shrd, int value);
+int	coder_ms_to_burnout(t_coder *self);
+
+//priority_queue.c
+void	add_to_queue(t_coder *self, t_dongle *dongle);
+void	remove_from_queue(t_dongle *dongle);
+int		first_in_queue(t_dongle *dongle, t_coder *coder);
+int		coder_in_queue(t_coder *coder, t_dongle *dongle);
 #endif

@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/19 11:45:34 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/21 19:32:56 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ t_dongle	*create_dongle_structs(t_shared *s)
 	while (++i < s->prms.coders)
 	{
 		dongles[i].in_use = 1;
-		dongles[i].heap[0].coder_id = -1;
+		dongles[i].heap.size = 0;
 		dongles[i].shrd = s;
 		dongles[i].id = i;
 		if (pthread_mutex_init(&dongles[i].use_lock, 0) != 0)
@@ -90,11 +90,11 @@ void *dongle_main(void *arg)
 		usleep(self->shrd->prms.cooldown * 1000);
 		pthread_mutex_lock(&self->state_lock);
 		self->in_use = 0;
-		if (self->heap[0].coder_id != -1)
+		if (self->heap.size)
 		{
-			pthread_mutex_lock(self->heap[0].scheduler_mutex);
-			pthread_cond_signal(self->heap[0].scheduler_cond);
-			pthread_mutex_unlock(self->heap[0].scheduler_mutex);
+			pthread_mutex_lock(self->heap.array[0].scheduler_mutex);
+			pthread_cond_signal(self->heap.array[0].scheduler_cond);
+			pthread_mutex_unlock(self->heap.array[0].scheduler_mutex);
 		}
 		pthread_mutex_unlock(&self->state_lock);
 	}
