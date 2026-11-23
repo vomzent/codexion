@@ -6,9 +6,12 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/21 15:23:56 by vcoevert                           404   */
-/*   Updated: 2026/11/21 19:40:15 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/23 12:01:02 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <stdio.h>
+// TODO REMOVE
 
 #include "codexion.h"
 //from codexion import t_coder, t_heap, t_queue_ticket, coder_ms_to_burnout
@@ -20,10 +23,9 @@ void	add_to_queue(t_coder *self, t_dongle *dongle)
 	
 	i = dongle->heap.size;
 	ticket.coder_id = self->id;
-	if (self->shrd->prms.scheduler == 0)
-		ticket.priority_val = get_ms_since_timestamp(self->shrd->program_start);
-	else
-		ticket.priority_val = coder_ms_to_burnout(self);
+	ticket.priority_val = get_ms_since_timestamp(self->shrd->program_start);
+	if (self->shrd->prms.scheduler == 1)
+		ticket.priority_val += coder_ms_to_burnout(self);
 	ticket.scheduler_mutex = &self->scheduler_mutex;
 	ticket.scheduler_cond = &self->scheduler_cond;
 	dongle->heap.array[i] = ticket;
@@ -81,8 +83,11 @@ int	coder_in_queue(t_coder *coder, t_dongle *dongle)
 {
 	int	i;
 
-	i = 0;
-	while (i < dongle->heap.size)
+	// i = -1;
+	// while (++i < dongle->heap.size)
+	// 	printf("priority %i %i\n", dongle->heap.array[i].priority_val, dongle->heap.array[i].coder_id);
+	i = -1;
+	while (++i < dongle->heap.size)
 		if (dongle->heap.array[i].coder_id == coder->id)
 			return (1);
 	return (0);
