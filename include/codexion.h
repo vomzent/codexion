@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/21 19:37:02 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/23 14:06:38 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,8 +58,7 @@ typedef struct	s_coder {
 	int					id;
 	pthread_mutex_t		scheduler_mutex;
 	pthread_cond_t		scheduler_cond;
-	t_dongle			*first_dongle;
-	t_dongle			*second_dongle;
+	t_dongle			*dongles[2];
 	struct timeval		last_compile;
 }	t_coder;
 

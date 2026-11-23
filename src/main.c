@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/19 13:24:12 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/23 13:21:43 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,16 +34,13 @@ int main(int argc, char **argv)
 	t_dongle			*dongles;
 	pthread_t			*dgl_threads;
 	int					i;
-	void				*ret;
-	// struct timeval		time;
 
-	// gettimeofday(&time, 0);
-	// printf("time %li\nusec %li\n", time.tv_sec, time.tv_usec);
-	// time = get_timestamp_from_ms(2500);
-	// printf("time %li\nusec %li\n", time.tv_sec, time.tv_usec);
+	// prepare shared
 	if (parse_arguments(&shrd.prms, argc, argv))
 		return (-1);
 	shrd.simulation_active = 1;
+
+	// alloc and initialize
 	dongles = create_dongle_structs(&shrd);
 	dgl_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
 	coders = create_coder_structs(&shrd, dongles);
@@ -51,6 +48,8 @@ int main(int argc, char **argv)
 	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.shared_lock, 0) ||
 		!dongles || !dgl_threads)
 		return (-1); //TODO HANDLE ERRORS GRACEFULLY
+					 //
+	// instantiate dongles and coders
 	i = -1;
 	pthread_mutex_lock(&shrd.shared_lock);
 	while (++i < shrd.prms.coders)
@@ -63,17 +62,20 @@ int main(int argc, char **argv)
 		// TODO ACTUALLY HANDLE ERRORS
 	gettimeofday(&shrd.program_start, 0);
 	pthread_mutex_unlock(&shrd.shared_lock);
+
+	// reap threads
 	while (--i > -1)
-		if (pthread_join(cdr_threads[i], (void *)&ret))
-			printf("retval: %p\n", ret);
+		pthread_join(cdr_threads[i], (void *)0);
 	set_simulation_active(&shrd, 0);
 	while (++i < shrd.prms.coders)
 	{
 		pthread_mutex_lock(&dongles[i].use_lock);
 		pthread_cond_signal(&dongles[i].cooldown_activate);
 		pthread_mutex_unlock(&dongles[i].use_lock);
-		pthread_join(dgl_threads[i], (void *)&ret);
+		pthread_join(dgl_threads[i], (void *)0);
 	}
+
+	// free and unlock
 	pthread_mutex_destroy(&shrd.shared_lock);
 	coder_struct_destroy(coders, shrd.prms.coders);
 	dongle_struct_destroy(dongles, shrd.prms.coders);

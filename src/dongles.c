@@ -6,9 +6,12 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/21 19:32:56 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/23 13:56:29 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
+
+#include <stdio.h>
+//TODO REMOVE
 
 #include <string.h>
 // from string include strlen
@@ -20,42 +23,6 @@
 // set_simulation_active
 #include <unistd.h>
 // from unistd include usleep
-
-t_dongle	*create_dongle_structs(t_shared *s)
-{
-	t_dongle *const	dongles = cdx_malloc(s->prms.coders, sizeof(t_dongle));
-	int				i;
-
-	if (!dongles)
-		return (dongles);
-	i = -1;
-	while (++i < s->prms.coders)
-	{
-		dongles[i].in_use = 1;
-		dongles[i].heap.size = 0;
-		dongles[i].shrd = s;
-		dongles[i].id = i;
-		if (pthread_mutex_init(&dongles[i].use_lock, 0) != 0)
-			break;
-		if (pthread_mutex_init(&dongles[i].state_lock, 0) != 0)
-		{
-			pthread_mutex_destroy(&dongles[i].use_lock);
-			break;
-		}
-		if (pthread_cond_init(&dongles[i].cooldown_activate, 0) != 0)
-		{
-			pthread_mutex_destroy(&dongles[i].use_lock);
-			pthread_mutex_destroy(&dongles[i].state_lock);
-			break;
-		}
-	}
-	if (i < s->prms.coders)
-	{
-		dongle_struct_destroy(dongles, s->prms.coders);
-		return (0);
-	}
-	return (dongles);
-}
 
 int	dongle_struct_destroy(t_dongle *dongles, int amount)
 {
@@ -92,6 +59,9 @@ void *dongle_main(void *arg)
 		self->in_use = 0;
 		if (self->heap.size)
 		{
+			// int i = -1;
+			// while (++i < self->heap.size)
+			// 	printf("queue %i %i\n", self->heap.array[i].priority_val, self->heap.array[i].coder_id);
 			pthread_mutex_lock(self->heap.array[0].scheduler_mutex);
 			pthread_cond_signal(self->heap.array[0].scheduler_cond);
 			pthread_mutex_unlock(self->heap.array[0].scheduler_mutex);
