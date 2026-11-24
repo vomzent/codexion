@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/23 14:08:22 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/24 18:21:43 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	coder_struct_destroy(t_coder *coders, int amount)
 	int	i;
 
 	i = -1;
-	while(++i < amount)
+	while (++i < amount)
 	{
 		pthread_mutex_destroy(&coders[i].scheduler_mutex);
 		pthread_cond_destroy(&coders[i].scheduler_cond);
@@ -34,8 +34,8 @@ int	coder_struct_destroy(t_coder *coders, int amount)
 
 int	coder_ms_to_burnout(t_coder *self)
 {
-	return (self->shrd->prms.burnout -
-			get_ms_since_timestamp(self->last_compile));
+	return (self->shrd->prms.burnout
+		- get_ms_since_timestamp(self->last_compile));
 }
 
 int	coder_enter_state(t_coder *self, int state)
@@ -100,13 +100,13 @@ int	coder_enter_compile_state(t_coder *self)
 		{
 			gettimeofday(&self->last_compile, 0);
 			checks += (!coder_enter_state(self, 0)) << 2;
-			break;
+			break ;
 		}
 		else
 		{
 			burnouttime = get_timespec_from_ms(coder_ms_to_burnout(self));
-			pthread_cond_timedwait(&self->scheduler_cond, &self->scheduler_mutex,
-					&burnouttime);
+			pthread_cond_timedwait(&self->scheduler_cond,
+				&self->scheduler_mutex, &burnouttime);
 		}
 	}
 	pthread_mutex_unlock(&self->scheduler_mutex);
@@ -129,11 +129,12 @@ void	*coder_main(void *arg)
 	self->last_compile = self->shrd->program_start;
 	pthread_mutex_unlock(&self->shrd->shared_lock);
 	i = -1;
-	while (++i < self->shrd->prms.win_condition &&
-			get_simulation_active(self->shrd))
+	while (++i < self->shrd->prms.win_condition
+		&& get_simulation_active(self->shrd))
 	{
 		state = -1;
 		while (++state < 3)
+		{
 			if (state == 0)
 			{
 				if (coder_enter_compile_state(self) == -1)
@@ -141,6 +142,7 @@ void	*coder_main(void *arg)
 			}
 			else if (coder_enter_state(self, state) == -1)
 				return ((void *)0);
+		}
 	}
 	return ((void *)66);
 }

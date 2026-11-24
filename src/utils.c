@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:35:09 by vcoevert                           404   */
-/*   Updated: 2026/11/19 12:19:23 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/24 18:22:07 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ void	*cdx_malloc(size_t nmemb, size_t size)
 		return (0);
 	if (nmemb > __SIZE_MAX__ / size)
 		return (0);
-	return(malloc(nmemb * size));
+	return (malloc(nmemb * size));
 }
 
 static char	*itoa_alloc_mem(int n, int *size, int *sign)

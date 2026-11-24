@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 14:11:05 by vcoevert                           404   */
-/*   Updated: 2026/11/15 00:11:42 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/24 18:23:27 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ void	set_simulation_active(t_shared *shrd, int value)
 	pthread_mutex_unlock(&shrd->shared_lock);
 }
 
-int locked_print(t_shared *shrd, int coder_id, char state)
+int	locked_print(t_shared *shrd, int coder_id, char state)
 {
 	char	*ms;
 	char	*id;
@@ -59,7 +59,7 @@ int locked_print(t_shared *shrd, int coder_id, char state)
 	pthread_mutex_lock(&shrd->shared_lock);
 	ms = cdx_itoa(get_ms_since_timestamp(shrd->program_start));
 	id = cdx_itoa(coder_id);
-	if (ms  && id && shrd->simulation_active)
+	if (ms && id && shrd->simulation_active)
 	{
 		ret += write(1, ms, strlen(ms));
 		ret += write(1, " ", 1);
