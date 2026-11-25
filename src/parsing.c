@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/11/05 16:07:46 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 20:24:14 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,8 @@ int	valid_int(char	*num)
 	n = num;
 	if (!num || !*num)
 		return (-1);
-	while (*num) {
+	while (*num)
+	{
 		if (*num < '0' || *num > '9')
 			return (-1);
 		num++;
@@ -34,7 +35,7 @@ int	valid_int(char	*num)
 	return (atoi(n));
 }
 
-int valid_ms(char *num)
+int	valid_ms(char *num)
 {
 	int	ret;
 
@@ -44,7 +45,7 @@ int valid_ms(char *num)
 	return (ret);
 }
 
-int ms_arguments(t_params *prms, char **argv)
+int	ms_arguments(t_params *prms, char **argv)
 {
 	char	*err;
 
@@ -58,7 +59,7 @@ int ms_arguments(t_params *prms, char **argv)
 		err = "burnout";
 	if (prms->sleep_times[0] == -1)
 		err = "compile";
-	if(prms->sleep_times[1] == -1)
+	if (prms->sleep_times[1] == -1)
 		err = "debug";
 	if (prms->sleep_times[2] == -1)
 		err = "refactor";
@@ -66,7 +67,8 @@ int ms_arguments(t_params *prms, char **argv)
 		err = "cooldown";
 	if (err)
 	{
-		fprintf(stderr, "Error: Invalid %s parameter. Must be int between 0 and 1000\n", err);
+		fprintf(stderr,
+			"Error: Invalid %s parameter. Must be int from 0 to 1000\n", err);
 		return (-1);
 	}
 	return (0);
@@ -85,7 +87,8 @@ int	num_arguments(t_params *prms, char **argv)
 		err = "number of compiles required";
 	if (err)
 	{
-		fprintf(stderr, "Error: Invalid %s parameter. Must be a positive integer\n", err);
+		fprintf(stderr,
+			"Error: Invalid %s parameter. Must be a positive integer\n", err);
 		return (-1);
 	}
 	return (0);
