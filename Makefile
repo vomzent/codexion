@@ -1,7 +1,7 @@
 NAME=codexion
 DEBUG=test
 SRC_DIR= src
-SRC_FILES= main.c parsing.c time.c utils.c coder.c shared.c dongles.c priority_queue.c init.c
+SRC_FILES= main.c parsing.c time.c utils.c coder.c shared.c dongles.c priority_queue.c init.c coder_utils.c
 INCLUDE_DIR=include
 SRC= $(SRC_FILES:%=$(SRC_DIR)/%)
 

@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/24 18:53:17 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 19:50:28 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,13 +77,16 @@ int				locked_print(t_shared *shrd, int coder_id, char state);
 void			*coder_main(void *arg);
 char			*cdx_itoa(int n);
 void			*cdx_memset(void *s, int c, size_t n);
-int				coder_struct_destroy(t_coder *coders, int amount);
 t_dongle		*create_dongle_structs(t_shared *s);
 int				dongle_struct_destroy(t_dongle *dongles, int amount);
 void			*dongle_main(void *arg);
 int				get_simulation_active(t_shared *shrd);
 void			set_simulation_active(t_shared *shrd, int value);
+
+//coder_utils.c
 int				coder_ms_to_burnout(t_coder *self);
+void			coder_unlock_dongle(t_dongle *dongle);
+int				coder_struct_destroy(t_coder *coders, int amount);
 
 //priority_queue.c
 void			add_to_queue(t_coder *self, t_dongle *dongle);

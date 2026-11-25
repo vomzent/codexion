@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/24 18:21:43 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 19:48:35 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,26 +19,7 @@
 #include <unistd.h>
 // from unistd import usleep
 
-int	coder_struct_destroy(t_coder *coders, int amount)
-{
-	int	i;
-
-	i = -1;
-	while (++i < amount)
-	{
-		pthread_mutex_destroy(&coders[i].scheduler_mutex);
-		pthread_cond_destroy(&coders[i].scheduler_cond);
-	}
-	return (0);
-}
-
-int	coder_ms_to_burnout(t_coder *self)
-{
-	return (self->shrd->prms.burnout
-		- get_ms_since_timestamp(self->last_compile));
-}
-
-int	coder_enter_state(t_coder *self, int state)
+static int	coder_enter_state(t_coder *self, int state)
 {
 	int		sleep_time;
 	int		ms_to_burnout;
@@ -59,7 +40,7 @@ int	coder_enter_state(t_coder *self, int state)
 	return (0);
 }
 
-int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
+static int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
 {
 	pthread_mutex_lock(&dongle->state_lock);
 	if (!dongle->in_use && first_in_queue(dongle, self))
@@ -77,19 +58,12 @@ int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
 	return (0);
 }
 
-void	coder_unlock_dongle(t_dongle *dongle)
-{
-	pthread_cond_signal(&dongle->cooldown_activate);
-	pthread_mutex_unlock(&dongle->use_lock);
-}
-
-int	coder_enter_compile_state(t_coder *self)
+static int	coder_enter_compile_state(t_coder *self)
 {
 	int				checks;
 	struct timespec	burnouttime;
 
 	checks = 0;
-	pthread_mutex_lock(&self->scheduler_mutex);
 	while (coder_ms_to_burnout(self) > 0)
 	{
 		if (!(checks & 1))
@@ -100,15 +74,24 @@ int	coder_enter_compile_state(t_coder *self)
 		{
 			gettimeofday(&self->last_compile, 0);
 			checks += (!coder_enter_state(self, 0)) << 2;
-			break ;
+			return (checks);
 		}
-		else
+		else if (coder_ms_to_burnout(self) > 0)
 		{
 			burnouttime = get_timespec_from_ms(coder_ms_to_burnout(self));
 			pthread_cond_timedwait(&self->scheduler_cond,
 				&self->scheduler_mutex, &burnouttime);
 		}
 	}
+	return (checks);
+}
+
+static int	coder_try_compiling(t_coder *self)
+{
+	int				checks;
+
+	pthread_mutex_lock(&self->scheduler_mutex);
+	checks = coder_enter_compile_state(self);
 	pthread_mutex_unlock(&self->scheduler_mutex);
 	if (!(checks & 4))
 		locked_print(self->shrd, self->id, 4);
@@ -137,7 +120,7 @@ void	*coder_main(void *arg)
 		{
 			if (state == 0)
 			{
-				if (coder_enter_compile_state(self) == -1)
+				if (coder_try_compiling(self) == -1)
 					return ((void *)0);
 			}
 			else if (coder_enter_state(self, state) == -1)
