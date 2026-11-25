@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/11/25 20:24:14 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 21:02:14 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,25 +94,31 @@ int	num_arguments(t_params *prms, char **argv)
 	return (0);
 }
 
-int	parse_arguments(t_params *prms, int argc, char **argv)
+int	parse_arguments(t_shared *shrd, int argc, char **argv)
 {
+	if (argc == 1)
+	{
+		fprintf(stderr, "Expected usage: %s coders burnout_ms ", argv[0]);
+		fprintf(stderr, "compile_ms debug_ms refactor_ms compiles_required ");
+		fprintf(stderr, "cooldown_ms scheduler\n");
+		return (-1);
+	}
 	if (argc != 9)
 	{
 		fprintf(stderr, "Error: Missing arguments\n");
 		return (-1);
 	}
-	if (ms_arguments(prms, argv) == -1)
-		return (-1);
-	if (num_arguments(prms, argv) == -1)
+	if (ms_arguments(&shrd->prms, argv) || num_arguments(&shrd->prms, argv))
 		return (-1);
 	if (!strcmp(argv[8], "fifo"))
-		prms->scheduler = 0;
+		shrd->prms.scheduler = 0;
 	else if (!strcmp(argv[8], "edf"))
-		prms->scheduler = 1;
+		shrd->prms.scheduler = 1;
 	else
 	{
 		fprintf(stderr, "Error: Invalid scheduler. Must be fifo or edf\n");
 		return (-1);
 	}
+	shrd->simulation_active = 1;
 	return (0);
 }

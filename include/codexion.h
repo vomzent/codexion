@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/25 19:50:28 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 21:00:35 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ typedef struct s_coder
 
 int				get_ms_since_timestamp(struct timeval time);
 struct timespec	get_timespec_from_ms(int ms);
-int				parse_arguments(t_params *prms, int argc, char **argv);
+int				parse_arguments(t_shared *shrd, int argc, char **argv);
 void			*cdx_malloc(size_t nmemb, size_t size);
 t_coder			*create_coder_structs(t_shared *shrd, t_dongle *dongles);
 int				locked_print(t_shared *shrd, int coder_id, char state);

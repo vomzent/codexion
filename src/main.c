@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/23 13:21:43 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/25 21:01:22 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,10 +35,8 @@ int main(int argc, char **argv)
 	pthread_t			*dgl_threads;
 	int					i;
 
-	// prepare shared
-	if (parse_arguments(&shrd.prms, argc, argv))
+	if (parse_arguments(&shrd, argc, argv))
 		return (-1);
-	shrd.simulation_active = 1;
 
 	// alloc and initialize
 	dongles = create_dongle_structs(&shrd);
