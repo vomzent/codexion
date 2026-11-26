@@ -6,15 +6,11 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/21 15:23:56 by vcoevert                           404   */
-/*   Updated: 2026/11/23 13:24:28 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:48:16 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
-// TODO REMOVE
-
 #include "codexion.h"
-//from codexion import t_coder, t_heap, t_queue_ticket, coder_ms_to_burnout
 
 void	add_to_queue(t_coder *self, t_dongle *dongle)
 {

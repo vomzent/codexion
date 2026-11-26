@@ -6,23 +6,12 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/25 20:31:54 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:40:57 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
-//TODO REMOVE
-
-#include <string.h>
-// from string include strlen
-
 #include "codexion.h"
-// from codexion include t_dongle, cdx_malloc, pthread_create, 
-// pthread_mutex_unlock, pthread_mutex_lock, pthread_cond_wait,
-// pthread_cond_init, pthread_mutex_destroy, get_simulation_active,
-// set_simulation_active
 #include <unistd.h>
-// from unistd include usleep
 
 int	dongle_struct_destroy(t_dongle *dongles, int amount)
 {
@@ -36,6 +25,17 @@ int	dongle_struct_destroy(t_dongle *dongles, int amount)
 		pthread_cond_destroy(&dongles[i].cooldown_activate);
 	}
 	return (0);
+}
+
+void	reap_dongles(t_threads *threads, int amount)
+{
+	while (--amount > -1)
+	{
+		pthread_mutex_lock(&threads->dongles[amount].state_lock);
+		pthread_cond_signal(&threads->dongles[amount].cooldown_activate);
+		pthread_mutex_unlock(&threads->dongles[amount].state_lock);
+		pthread_join(threads->dgl_threads[amount], (void *)0);
+	}
 }
 
 void	*dongle_main(void *arg)

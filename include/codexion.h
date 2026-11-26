@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/25 21:00:35 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:24:45 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,26 +68,41 @@ typedef struct s_coder
 	struct timeval		last_compile;
 }	t_coder;
 
-int				get_ms_since_timestamp(struct timeval time);
-struct timespec	get_timespec_from_ms(int ms);
+typedef struct s_threads
+{
+	t_coder		*coders;
+	pthread_t	*cdr_threads;
+	t_dongle	*dongles;
+	pthread_t	*dgl_threads;
+}	t_threads;
+
+//parsing.c
 int				parse_arguments(t_shared *shrd, int argc, char **argv);
-void			*cdx_malloc(size_t nmemb, size_t size);
-t_coder			*create_coder_structs(t_shared *shrd, t_dongle *dongles);
-int				locked_print(t_shared *shrd, int coder_id, char state);
-void			*coder_main(void *arg);
-char			*cdx_itoa(int n);
-void			*cdx_memset(void *s, int c, size_t n);
-t_dongle		*create_dongle_structs(t_shared *s);
-int				dongle_struct_destroy(t_dongle *dongles, int amount);
-void			*dongle_main(void *arg);
+// init.c
+int				allocate_and_initialize(t_shared *shrd, t_threads *threads);
+int				create_threads(t_shared *shrd, t_threads *threads);
+//shared.c
 int				get_simulation_active(t_shared *shrd);
 void			set_simulation_active(t_shared *shrd, int value);
-
+int				locked_print(t_shared *shrd, int coder_id, char state);
+//utils.c
+void			*cdx_malloc(size_t nmemb, size_t size);
+char			*cdx_itoa(int n);
+void			*cdx_memset(void *s, int c, size_t n);
+//time.c
+int				get_ms_since_timestamp(struct timeval time);
+struct timespec	get_timespec_from_ms(int ms);
+//dongles.c
+void			reap_dongles(t_threads *threads, int amount);
+int				dongle_struct_destroy(t_dongle *dongles, int amount);
+void			*dongle_main(void *arg);
+//coder.c
+void			*coder_main(void *arg);
 //coder_utils.c
 int				coder_ms_to_burnout(t_coder *self);
 void			coder_unlock_dongle(t_dongle *dongle);
 int				coder_struct_destroy(t_coder *coders, int amount);
-
+void			reap_coders(pthread_t *cdr_threads, int amount);
 //priority_queue.c
 void			add_to_queue(t_coder *self, t_dongle *dongle);
 void			remove_from_queue(t_dongle *dongle);

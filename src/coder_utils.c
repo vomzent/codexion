@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/25 19:46:55 by vcoevert                           404   */
-/*   Updated: 2026/11/25 19:51:26 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 14:48:30 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,4 +35,10 @@ void	coder_unlock_dongle(t_dongle *dongle)
 {
 	pthread_cond_signal(&dongle->cooldown_activate);
 	pthread_mutex_unlock(&dongle->use_lock);
+}
+
+void	reap_coders(pthread_t *cdr_threads, int amount)
+{
+	while (--amount > -1)
+		pthread_join(cdr_threads[amount], (void *)0);
 }

@@ -6,14 +6,12 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 16:36:02 by vcoevert                           404   */
-/*   Updated: 2026/11/19 13:25:04 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:50:15 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-// from codexion import struct timeval, gettimeofday, cdx_memset
 
-// implementation not ready for Y2K38
 int	get_ms_since_timestamp(struct timeval start)
 {
 	struct timeval	now;

@@ -6,18 +6,12 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/25 19:48:35 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:43:28 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <stdio.h>
-// TODO REMOVE
-
 #include "codexion.h"
-// from codexion import t_params, t_coder, pthread_mutex_init, t_dongle
-// pthread_mutex_lock, pthread_cond_timedwait, pthread_cond_signal
 #include <unistd.h>
-// from unistd import usleep
 
 static int	coder_enter_state(t_coder *self, int state)
 {

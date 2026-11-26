@@ -6,80 +6,36 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/10/22 13:25:05 by vcoevert                           404   */
-/*   Updated: 2026/11/25 21:01:22 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:42:48 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <stdio.h>
-// from stdio import printf
-#include <sys/time.h>
-// from time import gettimeofday
-#include <unistd.h>
-// from unistd import usleep
 #include <stdlib.h>
-// from stdlib import free
 #include "codexion.h"
-// from codexion.h import get_ms_since_start, t_params, create_coder_structs,
-// locked_print, cdx_malloc, t_dongle coder_struct_destroy,
-// dongle_struct_destroy, set_simulation_active
-#include <pthread.h>
-// from pthread import pthread_create, pthread_join, pthread_mutex_init,
-// pthread_mutex_lock, pthread_mutex_unlock, pthread_mutex_destroy
 
-int main(int argc, char **argv)
+int	main(int argc, char **argv)
 {
 	t_shared			shrd;
-	t_coder				*coders;
-	pthread_t			*cdr_threads;
-	t_dongle			*dongles;
-	pthread_t			*dgl_threads;
-	int					i;
+	t_threads			threads;
 
-	if (parse_arguments(&shrd, argc, argv))
+	if (parse_arguments(&shrd, argc, argv)
+		|| allocate_and_initialize(&shrd, &threads))
 		return (-1);
-
-	// alloc and initialize
-	dongles = create_dongle_structs(&shrd);
-	dgl_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
-	coders = create_coder_structs(&shrd, dongles);
-	cdr_threads = cdx_malloc(shrd.prms.coders, sizeof(pthread_t));
-	if (!coders || !cdr_threads || pthread_mutex_init(&shrd.shared_lock, 0) ||
-		!dongles || !dgl_threads)
-		return (-1); //TODO HANDLE ERRORS GRACEFULLY
-					 //
-	// instantiate dongles and coders
-	i = -1;
-	pthread_mutex_lock(&shrd.shared_lock);
-	while (++i < shrd.prms.coders)
-		if (pthread_create(&dgl_threads[i], 0, dongle_main, &dongles[i]))
-			break;
-	i = -1;
-	while (++i < shrd.prms.coders)
-		if (pthread_create(&cdr_threads[i], 0, coder_main, &coders[i]))
-			break;
-		// TODO ACTUALLY HANDLE ERRORS
-	gettimeofday(&shrd.program_start, 0);
-	pthread_mutex_unlock(&shrd.shared_lock);
-
-	// reap threads
-	while (--i > -1)
-		pthread_join(cdr_threads[i], (void *)0);
-	set_simulation_active(&shrd, 0);
-	while (++i < shrd.prms.coders)
+	if (!create_threads(&shrd, &threads))
 	{
-		pthread_mutex_lock(&dongles[i].use_lock);
-		pthread_cond_signal(&dongles[i].cooldown_activate);
-		pthread_mutex_unlock(&dongles[i].use_lock);
-		pthread_join(dgl_threads[i], (void *)0);
+		reap_coders(threads.cdr_threads, shrd.prms.coders);
+		set_simulation_active(&shrd, 0);
+		reap_dongles(&threads, shrd.prms.coders);
 	}
-
-	// free and unlock
+	else
+		fprintf(stderr, "A thread has failed to be created");
 	pthread_mutex_destroy(&shrd.shared_lock);
-	coder_struct_destroy(coders, shrd.prms.coders);
-	dongle_struct_destroy(dongles, shrd.prms.coders);
-	free(coders);
-	free(cdr_threads);
-	free(dongles);
-	free(dgl_threads);
+	coder_struct_destroy(threads.coders, shrd.prms.coders);
+	dongle_struct_destroy(threads.dongles, shrd.prms.coders);
+	free(threads.coders);
+	free(threads.cdr_threads);
+	free(threads.dongles);
+	free(threads.dgl_threads);
 	return (0);
 }

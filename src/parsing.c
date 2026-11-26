@@ -6,18 +6,14 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/11/25 21:02:14 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:47:54 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-// from codexion.h import t_params
 #include <stdlib.h>
-//from stdlib import atoi
 #include <stdio.h>
-//from stdio import fprintf
 #include <string.h>
-//from string import strcmp
 
 int	valid_int(char	*num)
 {

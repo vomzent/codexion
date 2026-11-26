@@ -6,20 +6,14 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 14:11:05 by vcoevert                           404   */
-/*   Updated: 2026/11/25 20:44:52 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/26 15:48:47 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
-// from codexion include t_shared, get_ms_since_timestamp, cdx_itoa
-#include <pthread.h>
-// from pthread include pthread_mutex_lock
 #include <unistd.h>
-//from unistd import write
 #include <string.h>
-// from string import strlen
 #include <stdlib.h>
-// from stdlib import free
 
 int	get_simulation_active(t_shared *shrd)
 {
