@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:35:55 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 23:51:42 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,41 +56,31 @@ static int	coder_try_locking_dongle(t_coder *self, t_dongle *dongle)
 		pthread_cond_timedwait(&self->scheduler_cond,
 			&dongle->state_lock, &burnouttime);
 	}
-		pthread_mutex_unlock(&dongle->state_lock);
+	pthread_mutex_unlock(&dongle->state_lock);
 	return (0);
 }
 
 static int	coder_enter_compile_state(t_coder *self)
 {
-	int				checks;
-	// struct timespec	burnouttime;
+	int	checks;
 
 	checks = 0;
-	// while (coder_ms_to_burnout(self) > 0)
-	// {
 	if (coder_ms_to_burnout(self) > 0)
 		checks += coder_try_locking_dongle(self, self->dongles[0]);
 	if (coder_ms_to_burnout(self) > 0)
 		checks += coder_try_locking_dongle(self, self->dongles[1]) << 1;
 	if (coder_ms_to_burnout(self) > 0)
-		{
-			gettimeofday(&self->last_compile, 0);
-			checks += (!coder_enter_state(self, 0)) << 2;
-			return (checks);
-		}
-	// else if (coder_ms_to_burnout(self) > 0)
-	// {
-	// 	burnouttime = get_timespec_from_ms(coder_ms_to_burnout(self));
-	// 	pthread_cond_timedwait(&self->scheduler_cond,
-	// 		&self->scheduler_mutex, &burnouttime);
-	// }
-	// }
+	{
+		gettimeofday(&self->last_compile, 0);
+		checks += (!coder_enter_state(self, 0)) << 2;
+		return (checks);
+	}
 	return (checks);
 }
 
 static int	coder_try_compiling(t_coder *self)
 {
-	int				checks;
+	int	checks;
 
 	if (self->dongles[0] == self->dongles[1])
 		usleep(coder_ms_to_burnout(self) * 1000);
@@ -101,7 +91,7 @@ static int	coder_try_compiling(t_coder *self)
 		coder_unlock_dongle(self->dongles[0]);
 	if (checks & 2)
 		coder_unlock_dongle(self->dongles[1]);
-	return !(checks & 4);
+	return (!(checks & 4));
 }
 
 void	*coder_main(void *arg)
