@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/25 19:46:55 by vcoevert                           404   */
-/*   Updated: 2026/11/26 14:48:30 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 23:41:12 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,7 @@ int	coder_struct_destroy(t_coder *coders, int amount)
 
 	i = -1;
 	while (++i < amount)
-	{
-		pthread_mutex_destroy(&coders[i].scheduler_mutex);
 		pthread_cond_destroy(&coders[i].scheduler_cond);
-	}
 	return (0);
 }
 

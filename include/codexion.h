@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/26 15:24:45 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 23:45:30 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,6 @@ typedef struct s_queue_ticket
 {
 	int				coder_id;
 	int				priority_val;
-	pthread_mutex_t	*scheduler_mutex;
 	pthread_cond_t	*scheduler_cond;
 }	t_queue_ticket;
 
@@ -62,7 +61,6 @@ typedef struct s_coder
 {
 	t_shared			*shrd;
 	int					id;
-	pthread_mutex_t		scheduler_mutex;
 	pthread_cond_t		scheduler_cond;
 	t_dongle			*dongles[2];
 	struct timeval		last_compile;

@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/23 13:54:18 by vcoevert                           404   */
-/*   Updated: 2026/11/26 15:50:57 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 23:44:12 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,8 +37,7 @@ static t_coder	*create_coder_structs(t_shared *shrd, t_dongle *dongles)
 		coders[i].id = i + 1;
 		coders[i].dongles[0] = &dongles[(i + (1 & i)) % shrd->prms.coders];
 		coders[i].dongles[1] = &dongles[(i + !(1 & i)) % shrd->prms.coders];
-		if (create_mutex_and_cond(&coders[i].scheduler_mutex,
-				&coders[i].scheduler_cond))
+		if (pthread_cond_init(&coders[i].scheduler_cond, 0))
 			break ;
 	}
 	if (coders && i < shrd->prms.coders)
@@ -124,6 +123,7 @@ int	create_threads(t_shared *shrd, t_threads *threads)
 	if (c != d || d != shrd->prms.coders)
 	{
 		set_simulation_active(shrd, 0);
+		pthread_mutex_unlock(&shrd->shared_lock);
 		reap_coders(threads->cdr_threads, c);
 		reap_dongles(threads, d);
 		return (-1);

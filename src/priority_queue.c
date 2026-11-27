@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/21 15:23:56 by vcoevert                           404   */
-/*   Updated: 2026/11/26 15:48:16 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 23:46:08 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,6 @@ void	add_to_queue(t_coder *self, t_dongle *dongle)
 	ticket.priority_val = get_ms_since_timestamp(self->shrd->program_start);
 	if (self->shrd->prms.scheduler == 1)
 		ticket.priority_val += coder_ms_to_burnout(self);
-	ticket.scheduler_mutex = &self->scheduler_mutex;
 	ticket.scheduler_cond = &self->scheduler_cond;
 	dongle->heap.array[i] = ticket;
 	while (i > 0 && dongle->heap.array[(i - 1) / 2].priority_val
