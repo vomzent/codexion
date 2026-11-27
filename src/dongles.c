@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/26 15:40:57 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/27 22:47:48 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,9 +58,9 @@ void	*dongle_main(void *arg)
 		self->in_use = 0;
 		if (self->heap.size)
 		{
-			pthread_mutex_lock(self->heap.array[0].scheduler_mutex);
+			// pthread_mutex_lock(self->heap.array[0].scheduler_mutex);
 			pthread_cond_signal(self->heap.array[0].scheduler_cond);
-			pthread_mutex_unlock(self->heap.array[0].scheduler_mutex);
+			// pthread_mutex_unlock(self->heap.array[0].scheduler_mutex);
 		}
 	}
 	pthread_mutex_unlock(&self->state_lock);
