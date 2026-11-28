@@ -2,82 +2,68 @@ _This project has been created as part of the 42 curriculum by vcoevert_
 
 # Codexion
 
-Codexion is the next iteration of philospers.<br>
+Codexion is a project based on the Dining Philospers Problem.<br>
 It demonstrates a worst case scenario of threads fighting over resources to stay alive.<br>
+In this program a number of coders sit behind a circular table.<br>
+Each coder needs to periodically inject himself with two dongles and compile in order not to burn out.<br>
+The problem: There are as many dongles as there are coders.<br>
+Without communicating between eachother they need to ensure to cause deadlock and try not to burn out.<br>
+All coders have 4 states: Acquiring dongles, compiling, debugging and refactoring.<br>
+In order to win they must all go through this cycle a set number of times.<br>
 
-## scheduleridea
-coder wants to compile:
-	lock coder schedule mutex
-	check if both dongles are being used or have queue:
-		put self in queues
-		unlock schedule mutex and wait on schedule cond for burnout ms
-		wake up and lock schedule mutex
-		if response:
-			if both dongles are not being used and first in queue:
-				start compiling
-			else:
-				unlock schedule mutex and wait on schedule cond for burnout ms
-				wake up and lock schedule mutex
-				if response:
-					start compiling
-				else:
-					die
-		else:
-			die
-	else:
-		remove self from dongle queues
-        lock dongle mutex
-		start compiling
-		start timer thread
-		unlock both dongles
+## Instruction
 
-timer thread gets created:
-	locks dongle
-	while not gameover:
-		unlocks dongle and awaits wake condition
-		wakes up and locks dongle
-		sleeps cooldown ms
-		if queue:
-            lock coder schedule mutex
-			wake up coder
-            unlock coder schedule mutex
+### Compilation
+A Makefile is provided to help you compile the program.<br>
+It contains the following targets:
 
-dongle check logic:
-    if even (has to be done with bitwise operand):
-        lock right dongle status mutex
-        if used or has queue and not first in queue:
-            put self in queue
-            unlock right dongle status mutex
-        lock left dongle status mutex
-        if used or in queue and not first in queue:
-            put self in queue
-            unlock left and right donle status mutex
-        if both dongles locked:
-            return true
-        else
-            reutrn false
-    else:
-        same thing but left dongle first
+| Target | Description |
+|--|--|
+| `codexion` | Makes the codexion program |
+| `all` | Also makes the codexion program (default target) |
+| `clean` | Deletes the objects folder |
+| `fclean` | Deletes the objects folder and the codexion program |
+| `re` | Recompiles the codexion program even when make doesn't detect any changes to the source files |
+
+Once the program has been compiled, the program need to be run using the following arguments:
+
+| Argument | Description | Value |
+|--|--|--|
+| `number_of_coders` | The amount of coders and dongles | Positive signed integer your computer can hangle |
+| `time_to_burnout` | The time in miliseconds it takes for a coder to burn out. | An integer between 0 and 1000 |
+| `time_to_compile` | The time in miliseconds a coder must take to compile (During compilation a coder must have two dongles)  | An integer between 0 and 1000 |
+| `time_to_debug` | The time in miliseconds a coder must take to debug | An integer between 0 and 1000 |
+| `time_to_refactor` | The time in miliseconds a coder must take to refactor | An integer between 0 and 1000 |
+| `number_of_compiles_required` | The amount of times every coder has to compile before winning | A positive signed integer |
+| `dongle_cooldown` | The time in miliseconds a dongle needs to cool down after being used | An integer between 0 and 1000 |
+| `scheduler` | The policy used to decide which coder gets the dongle when 2 coders are waiting on the same dongle.<br>Must be either First In, First Out or Earliest Deadline First | either `fifo` or `edf` |
+
+### Usage Example
+```sh
+./codexion 20 800 200 100 100 4 30 edf
+```
 
 ## sources
 
 My peers!!!! Including but not limited to:
 
+- embrugge
 - ivan-der
 - maavan-d
 - mgroos
 - mshulgin
 - odschreu
 
-https://www.man7.org/linux/man-pages/man3/pthread_create.3.html
-https://www.geeksforgeeks.org/c/multithreading-in-c/
-https://www.man7.org/linux/man-pages/man3/pthread_cond_init.3.html
-https://www.man7.org/linux/man-pages/man3/time_t.3type.html
-https://stackoverflow.com/questions/35953886/include-path-directory#35954197
-https://stackoverflow.com/questions/39002052/how-can-i-print-to-standard-error-in-c-with-printf
-https://stackoverflow.com/questions/3220277/what-do-the-makefile-symbols-and-mean
-https://csresources.github.io/SystemProgrammingWiki/SystemProgramming/Deadlock,-Part-2:-Deadlock-Conditions/
-https://codexion-visualizer.sacha-dev.me/
-https://github.com/dotijger/codexion
-https://www.geeksforgeeks.org/c/bitwise-operators-in-c-cpp/
-https://www.geeksforgeeks.org/dsa/heap-sort/
+https://www.man7.org/linux/man-pages/man3/pthread_create.3.html<br>
+https://www.geeksforgeeks.org/c/multithreading-in-c/<br>
+https://www.man7.org/linux/man-pages/man3/pthread_cond_init.3.html<br>
+https://www.man7.org/linux/man-pages/man3/time_t.3type.html<br>
+https://stackoverflow.com/questions/35953886/include-path-directory#35954197<br>
+https://stackoverflow.com/questions/39002052/how-can-i-print-to-standard-error-in-c-with-printf<br>
+https://stackoverflow.com/questions/3220277/what-do-the-makefile-symbols-and-mean<br>
+https://csresources.github.io/SystemProgrammingWiki/SystemProgramming/Deadlock,-Part-2:-Deadlock-Conditions/<br>
+https://codexion-visualizer.sacha-dev.me/<br>
+https://github.com/dotijger/codexion<br>
+https://www.geeksforgeeks.org/c/bitwise-operators-in-c-cpp/<br>
+https://www.geeksforgeeks.org/dsa/heap-sort/<br>
+https://www.geeksforgeeks.org/html/markdown-tables/<br>
