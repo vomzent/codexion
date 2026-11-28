@@ -25,6 +25,7 @@ It contains the following targets:
 | `fclean` | Deletes the objects folder and the codexion program |
 | `re` | Recompiles the codexion program even when make doesn't detect any changes to the source files |
 
+### Usage
 Once the program has been compiled, the program need to be run using the following arguments:
 
 | Argument | Description | Value |
@@ -43,7 +44,7 @@ Once the program has been compiled, the program need to be run using the followi
 ./codexion 20 800 200 100 100 4 30 edf
 ```
 
-## sources
+## Resources
 
 My peers!!!! Including but not limited to:
 
@@ -65,5 +66,23 @@ https://csresources.github.io/SystemProgrammingWiki/SystemProgramming/Deadlock,-
 https://codexion-visualizer.sacha-dev.me/<br>
 https://github.com/dotijger/codexion<br>
 https://www.geeksforgeeks.org/c/bitwise-operators-in-c-cpp/<br>
+https://www.geeksforgeeks.org/dsa/introduction-to-min-heap-data-structure/<br>
 https://www.geeksforgeeks.org/dsa/heap-sort/<br>
 https://www.geeksforgeeks.org/html/markdown-tables/<br>
+
+## NO AI WAS USED IN THE MAKING OF THIS PROJECT
+The code and this readme are handcrafted :)<br>
+Made with a lot of thinking (philosphing if you will), sleepless nights, imposter syndrome and most importantly love :)<br>
+
+## Blocking cases handled
+
+### Deadlock prevention
+Deadlock happens when all four of Coffman Conditions are met:
+- Mutual Exclusion (the thread needs exclusive acces to the resource and can't share it)
+- Circular Wait (thread 1 waits for thread 2, which waits for thread 3, which waits for thread 1)
+- Hold and Wait (a thread first grabs one resource, then has to wait for another resource to become available)
+- No pre-emption (a thread cannot have its resource taken away from it once it's acquired)
+
+The Dining Philospers Problem has all four of these conditions unless you design a clever way to break any of them.<br>
+My solution breaks the 2nd one. All coders cannot just go for whatever dongle is available first, they have to do it in a specific order.<br>
+I force odd numbered coders to pick up the dongle to their right left first, and even numbered coders to pick up the dongle on their right first.<br>
