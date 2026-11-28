@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/23 13:54:18 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:44:12 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/28 21:29:42 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static t_dongle	*create_dongle_structs(t_shared *s)
 	i = -1;
 	while (dongles && ++i < s->prms.coders)
 	{
-		dongles[i].in_use = 1;
+		dongles[i].in_use = 0;
 		dongles[i].heap.size = 0;
 		dongles[i].shrd = s;
 		dongles[i].id = i;

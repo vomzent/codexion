@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:51:42 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/28 22:04:17 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,6 +87,10 @@ static int	coder_try_compiling(t_coder *self)
 	checks = coder_enter_compile_state(self);
 	if (!(checks & 4))
 		locked_print(self->shrd, self->id, 4);
+	if (checks & 1)
+		pthread_mutex_unlock(&self->dongles[0]->use_lock);
+	if (checks & 2)
+		pthread_mutex_unlock(&self->dongles[1]->use_lock);
 	if (checks & 1)
 		coder_unlock_dongle(self->dongles[0]);
 	if (checks & 2)

@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/25 19:46:55 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:41:12 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/28 22:06:23 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,8 +30,9 @@ int	coder_ms_to_burnout(t_coder *self)
 
 void	coder_unlock_dongle(t_dongle *dongle)
 {
+	pthread_mutex_lock(&dongle->state_lock);
 	pthread_cond_signal(&dongle->cooldown_activate);
-	pthread_mutex_unlock(&dongle->use_lock);
+	pthread_mutex_unlock(&dongle->state_lock);
 }
 
 void	reap_coders(pthread_t *cdr_threads, int amount)

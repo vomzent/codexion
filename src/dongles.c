@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/12 13:36:43 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:49:54 by vcoevert            asciiart not found   */
+/*   Updated: 2026/11/28 21:34:37 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,6 @@ void	*dongle_main(void *arg)
 	t_dongle *const	self = arg;
 
 	pthread_mutex_lock(&self->state_lock);
-	self->in_use = 0;
 	while (get_simulation_active(self->shrd))
 	{
 		pthread_cond_wait(&self->cooldown_activate, &self->state_lock);
