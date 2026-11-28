@@ -1,5 +1,6 @@
 NAME=codexion
 # DEBUG=test
+# SANITIZED_NAME=sanidexion
 SRC_DIR= src
 SRC_FILES= main.c parsing.c time.c utils.c coder.c shared.c dongles.c priority_queue.c init.c coder_utils.c
 INCLUDE_DIR=include
@@ -29,3 +30,7 @@ re: fclean all
 # debug: $(DEBUG)
 # $(DEBUG): $(SRC)
 # 	$(CC) -g $(CFLAGS) $^ -o $(DEBUG)
+#
+# sanitized: $(SANITIZED_NAME)
+# $(SANITIZED_NAME): $(SRC)
+# 	$(CC) -g $(CFLAGS) $(SANITIZED) $^ -o $(SANITIZED_NAME)
