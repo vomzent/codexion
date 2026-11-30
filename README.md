@@ -70,7 +70,7 @@ https://www.geeksforgeeks.org/dsa/introduction-to-min-heap-data-structure/<br>
 https://www.geeksforgeeks.org/dsa/heap-sort/<br>
 https://www.geeksforgeeks.org/html/markdown-tables/<br>
 
-## NO AI WAS USED IN THE MAKING OF THIS PROJECT
+### NO AI WAS USED IN THE MAKING OF THIS PROJECT
 The code and this readme are handcrafted :)<br>
 Made with a lot of thinking (philosphing if you will), sleepless nights, imposter syndrome and most importantly love :)<br>
 
@@ -86,3 +86,46 @@ Deadlock happens when all four of Coffman Conditions are met:
 The Dining Philospers Problem has all four of these conditions unless you design a clever way to break any of them.<br>
 My solution breaks the 2nd one. All coders cannot just go for whatever dongle is available first, they have to do it in a specific order.<br>
 I force odd numbered coders to pick up the dongle to their right left first, and even numbered coders to pick up the dongle on their right first.<br>
+
+### Starvation prevention
+No extra starvation prevention was implemented. As i considered that to be against the spirit of the scheduler.<br>
+Any starvation prevention implementations, like for example making odd numbered coders wait a bit before requesting dongles.<br>
+Would thread (pun intended) a fine line between not complying to the subject and fair arbitration under the scheduler.<br>
+
+### Cooldown handling
+I have one of the coolest ways of handling cooldown.<br>
+For each dongle creates a thread. These threads sleeps on a condition variable called `cooldown_activate`.<br>
+Once they've been woken up by this condition variable. They check if the simulation is done and if not, lock the same `use_mutex` the coders use and start sleeping again for `cooldown_ms`.<br>
+To a coder, this will look the same as though the dongle is in use by another coder. And they put themselves in the dongle's queue.<br>
+Once the dongle wakes up. It will mark itself as available and wake up the coder that's entitled to it the first.<br>
+
+### Precise burnout detection
+Burnout detection is handled by each coder themselves.<br>
+There is no contiously running thread that keeps checking the coders constantly while wasting CPU time.<br>
+Instead before each coder starts sleeping during their state, they first check if theyll burn out before the end of the state and if so sleep only until they'd burn out.<br>
+This ensures the thread wakes up in time to print the burnout message themselves.<br>
+
+### Log serialization
+They are using a fancy and slightly wrong term for this. Taken literally this would be taking the logs and turning them into JSON, XML and such.<br>
+But what they mean is the log outputs not printing through one another on the stdout.<br>
+Whenever a coder wants to print output to the terminal they first acquire the the shared mutex.<br>
+Because only one coder can acquire this mutex at a time the others are forced to wait with printing until it's their turn to acquire the mutex.<br>
+
+## Thread Synchronization Mechanisms
+Mutexes and Condition variables are both used to prevent race conditions and to have coders sleep while waiting on dongles.<br>
+For example everything inside shared, that being the stdout printer and the game state, are protected by the shared_lock mutex.<br>
+This prevents a coder reading the game state while the game state changes. For example when a coder burns out and it's gameover.<br>
+The shared_lock is also used to prevent the coders from starting the simulation before all threads have spun up and initialized.<br>
+
+### How mutexes work
+Mutexes are useful for ensuring threads don't acces the same variables at the same time.<br>
+A mutex must be created by using `pthread_mutex_init`. Once it's created it can be locked using `pthread_mutex_lock`.<br>
+Locking a mutex blocks the thread from executing code until the thread acquires the mutex.<br>
+It's comparable to a table with one seat. Instead of each coder grabbing things and using things from the table whenever, we require the coder who wants to use the table to sit on the chair.<br>
+Whenever the thread locks a mutex, they either acquire it (the chair is free and they sit on it) or the mutex is already acquired by another coder and the thread blocks (someone is sitting on the chair and they wait until they can sit).<br>
+
+### How condition variables
+Condition variables are useful for making a thread sleep until another thread is done with something.<br>
+With a mutex you can prevent two threads from using the same variables at the same time. but you don't get to decide who acquires the mutex first.<br>
+With a condition variable you can make a thread sleep, waking up only when another thread calls `pthread_cond_signal`.<br>
+In my codexion this mechanism is used to make coders sleep until a dongle signals the coder to acquire the dongle.<br>
