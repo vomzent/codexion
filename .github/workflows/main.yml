@@ -1,0 +1,21 @@
+name: Python package
+
+on: [push]
+
+jobs:
+  linter:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install norminette
+        run: pip install norminette
+      - name: Run nornminette
+        run: python -m norminette
