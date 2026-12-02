@@ -34,3 +34,4 @@ re: fclean all
 # sanitized: $(SANITIZED_NAME)
 # $(SANITIZED_NAME): $(SRC)
 # 	$(CC) -g $(CFLAGS) $(SANITIZED) $^ -o $(SANITIZED_NAME)
+.PHONY: all clean fclean re
