@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/11/26 15:47:54 by vcoevert            asciiart not found   */
+/*   Updated: 2026/12/03 19:49:21 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,21 +46,18 @@ int	ms_arguments(t_params *prms, char **argv)
 	char	*err;
 
 	err = 0;
-	prms->burnout = valid_ms(argv[2]);
 	prms->sleep_times[0] = valid_ms(argv[3]);
 	prms->sleep_times[1] = valid_ms(argv[4]);
 	prms->sleep_times[2] = valid_ms(argv[5]);
 	prms->cooldown = valid_ms(argv[7]);
-	if (prms->burnout == -1)
-		err = "burnout";
 	if (prms->sleep_times[0] == -1)
-		err = "compile";
+		err = "time to compile";
 	if (prms->sleep_times[1] == -1)
-		err = "debug";
+		err = "time to debug";
 	if (prms->sleep_times[2] == -1)
-		err = "refactor";
+		err = "time to refactor";
 	if (prms->cooldown == -1)
-		err = "cooldown";
+		err = "cooldown time";
 	if (err)
 	{
 		fprintf(stderr,
@@ -77,10 +74,13 @@ int	num_arguments(t_params *prms, char **argv)
 	err = 0;
 	prms->coders = valid_int(argv[1]);
 	prms->win_condition = valid_int(argv[6]);
+	prms->burnout = valid_int(argv[2]);
 	if (prms->coders == -1)
 		err = "number of coders";
 	if (prms->win_condition == -1)
 		err = "number of compiles required";
+	if (prms->burnout == -1)
+		err = "time to burnout";
 	if (err)
 	{
 		fprintf(stderr,
@@ -92,16 +92,15 @@ int	num_arguments(t_params *prms, char **argv)
 
 int	parse_arguments(t_shared *shrd, int argc, char **argv)
 {
-	if (argc == 1)
+	if (argc == 1 || argc != 9)
 	{
+		if (argc < 9 && argc != 1)
+			fprintf(stderr, "Error: Missing parameters\n");
+		if (argc > 9)
+			fprintf(stderr, "Error: Too many parameters\n");
 		fprintf(stderr, "Expected usage: %s coders burnout_ms ", argv[0]);
 		fprintf(stderr, "compile_ms debug_ms refactor_ms compiles_required ");
 		fprintf(stderr, "cooldown_ms scheduler\n");
-		return (-1);
-	}
-	if (argc != 9)
-	{
-		fprintf(stderr, "Error: Missing arguments\n");
 		return (-1);
 	}
 	if (ms_arguments(&shrd->prms, argv) || num_arguments(&shrd->prms, argv))
