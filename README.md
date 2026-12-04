@@ -7,7 +7,7 @@ It demonstrates a worst case scenario of threads fighting over resources to stay
 In this program a number of coders sit behind a circular table.<br>
 Each coder needs to periodically inject himself with two dongles and compile in order not to burn out.<br>
 The problem: There are as many dongles as there are coders.<br>
-Without communicating between eachother they need to ensure to cause deadlock and try not to burn out.<br>
+Without communicating between eachother they need to avoid deadlock and try not to burn out.<br>
 All coders have 4 states: Acquiring dongles, compiling, debugging and refactoring.<br>
 In order to win they must all go through this cycle a set number of times.<br>
 
@@ -31,7 +31,7 @@ Once the program has been compiled, the program need to be run using the followi
 | Argument | Description | Value |
 |--|--|--|
 | `number_of_coders` | The amount of coders and dongles | Positive signed integer your computer can hangle |
-| `time_to_burnout` | The time in miliseconds it takes for a coder to burn out. | An integer between 0 and 1000 |
+| `time_to_burnout` | The time in miliseconds it takes for a coder to burn out. | Positive signed integer |
 | `time_to_compile` | The time in miliseconds a coder must take to compile (During compilation a coder must have two dongles)  | An integer between 0 and 1000 |
 | `time_to_debug` | The time in miliseconds a coder must take to debug | An integer between 0 and 1000 |
 | `time_to_refactor` | The time in miliseconds a coder must take to refactor | An integer between 0 and 1000 |
@@ -88,9 +88,10 @@ My solution breaks the 2nd one. All coders cannot just go for whatever dongle is
 I force odd numbered coders to pick up the dongle to their right left first, and even numbered coders to pick up the dongle on their right first.<br>
 
 ### Starvation prevention
-No extra starvation prevention was implemented. As i considered that to be against the spirit of the scheduler.<br>
-Any starvation prevention implementations, like for example making odd numbered coders wait a bit before requesting dongles.<br>
-Would thread (pun intended) a fine line between not complying to the subject and fair arbitration under the scheduler.<br>
+In the original version of this project i had no starvation prevention other than the subject required far arbitration under the scheduler.<br>
+This however often caused burnout when a lot of coders (200) were present. As one singular coder could keep a whole chain of coders waiting for dongles.<br>
+To be more complient with the evaluation sheet, a staggered start was added. Odd numbered coders now wait half the compile time before trying to acquire donges.<br>
+This sadly creates more uniform and samey output. But it is what it is.<br>
 
 ### Cooldown handling
 I have one of the coolest ways of handling cooldown.<br>
@@ -124,7 +125,7 @@ Locking a mutex blocks the thread from executing code until the thread acquires 
 It's comparable to a table with one seat. Instead of each coder grabbing things and using things from the table whenever, we require the coder who wants to use the table to sit on the chair.<br>
 Whenever the thread locks a mutex, they either acquire it (the chair is free and they sit on it) or the mutex is already acquired by another coder and the thread blocks (someone is sitting on the chair and they wait until they can sit).<br>
 
-### How condition variables
+### How condition variables work
 Condition variables are useful for making a thread sleep until another thread is done with something.<br>
 With a mutex you can prevent two threads from using the same variables at the same time. but you don't get to decide who acquires the mutex first.<br>
 With a condition variable you can make a thread sleep, waking up only when another thread calls `pthread_cond_signal`.<br>
