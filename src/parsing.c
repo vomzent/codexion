@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:20:19 by vcoevert                           404   */
-/*   Updated: 2026/12/03 19:49:21 by vcoevert            asciiart not found   */
+/*   Updated: 2026/12/04 19:52:14 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@ int	ms_arguments(t_params *prms, char **argv)
 	prms->sleep_times[0] = valid_ms(argv[3]);
 	prms->sleep_times[1] = valid_ms(argv[4]);
 	prms->sleep_times[2] = valid_ms(argv[5]);
+	prms->sleep_times[3] = valid_ms(argv[3]) / 2;
 	prms->cooldown = valid_ms(argv[7]);
 	if (prms->sleep_times[0] == -1)
 		err = "time to compile";

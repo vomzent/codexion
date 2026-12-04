@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/01 18:25:57 by vcoevert                           404   */
-/*   Updated: 2026/11/27 23:45:30 by vcoevert            asciiart not found   */
+/*   Updated: 2026/12/04 19:50:13 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ typedef struct s_params
 {
 	int				coders;
 	int				burnout;
-	int				sleep_times[3];
+	int				sleep_times[4];
 	int				win_condition;
 	int				cooldown;
 	int				scheduler;

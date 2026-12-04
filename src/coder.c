@@ -6,7 +6,7 @@
 /*   By: vcoevert <vcoevert@student.codam.nl>                                 */
 /*                                                                            */
 /*   Created: 2026/11/04 11:20:51 by vcoevert                           404   */
-/*   Updated: 2026/11/28 22:04:17 by vcoevert            asciiart not found   */
+/*   Updated: 2026/12/04 19:56:05 by vcoevert            asciiart not found   */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,12 +19,12 @@ static int	coder_enter_state(t_coder *self, int state)
 	int		ms_to_burnout;
 
 	ms_to_burnout = coder_ms_to_burnout(self);
-	if (ms_to_burnout)
+	if (ms_to_burnout && state != 4)
 		locked_print(self->shrd, self->id, state);
 	sleep_time = self->shrd->prms.sleep_times[state];
 	if (ms_to_burnout < sleep_time)
 		sleep_time = ms_to_burnout;
-	if (sleep_time > 0)
+	if (sleep_time > 0 && (self->id & 1 || state != 4))
 		usleep(sleep_time * 1000);
 	if (coder_ms_to_burnout(self) <= 0)
 	{
@@ -107,6 +107,7 @@ void	*coder_main(void *arg)
 	pthread_mutex_lock(&self->shrd->shared_lock);
 	self->last_compile = self->shrd->program_start;
 	pthread_mutex_unlock(&self->shrd->shared_lock);
+	coder_enter_state(self, 4);
 	i = -1;
 	while (++i < self->shrd->prms.win_condition
 		&& get_simulation_active(self->shrd))
